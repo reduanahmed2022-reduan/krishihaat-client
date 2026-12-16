@@ -38,6 +38,7 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={false}
               className={cn(
                 'rounded-control px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-section-green hover:text-brand-deep',
                 isActive(pathname, link.href) && 'bg-section-green text-brand-deep',
@@ -50,10 +51,10 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Link href="/login" className={buttonStyles({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/login" prefetch={false} className={buttonStyles({ variant: 'ghost', size: 'sm' })}>
             Login
           </Link>
-          <Link href="/register" className={buttonStyles({ variant: 'primary', size: 'sm' })}>
+          <Link href="/register" prefetch={false} className={buttonStyles({ variant: 'primary', size: 'sm' })}>
             Register
           </Link>
         </div>
@@ -98,6 +99,7 @@ export function SiteHeader() {
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3">
               <Link
                 href="/login"
+                prefetch={false}
                 onClick={() => setIsMenuOpen(false)}
                 className={buttonStyles({ variant: 'secondary', size: 'sm' })}
               >
@@ -105,6 +107,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 href="/register"
+                prefetch={false}
                 onClick={() => setIsMenuOpen(false)}
                 className={buttonStyles({ variant: 'primary', size: 'sm' })}
               >

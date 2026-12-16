@@ -42,7 +42,7 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               {quickLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="transition-colors hover:text-white">
+                  <Link href={link.href} prefetch={false} className="transition-colors hover:text-white">
                     {link.label}
                   </Link>
                 </li>
