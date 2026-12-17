@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Toaster } from 'sonner';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader />
           <main className="min-h-[60vh]">{children}</main>
           <SiteFooter />
+          <Toaster position="top-right" richColors closeButton />
         </AuthProvider>
       </body>
     </html>
