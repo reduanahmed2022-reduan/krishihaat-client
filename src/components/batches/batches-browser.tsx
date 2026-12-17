@@ -1,0 +1,371 @@
+'use client';
+
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Search, SlidersHorizontal } from 'lucide-react';
+
+import { BatchCard } from '@/components/batches/batch-card';
+import { BatchGridSkeleton } from '@/components/shared/batch-grid-skeleton';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ErrorState } from '@/components/shared/error-state';
+import { PageHeading } from '@/components/shared/page-heading';
+import { Pagination } from '@/components/shared/pagination';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  BATCH_PAGE_SIZE,
+  BATCH_SORT_SELECT_OPTIONS,
+  DEFAULT_BATCH_SORT,
+  buildBatchUrl,
+  isFiltered,
+  normalizeBatchParams,
+  toBatchQuery,
+  type BatchBrowserState,
+} from '@/lib/batch-query';
+import { CROP_CATEGORIES } from '@/lib/constants';
+import { DISTRICTS } from '@/lib/districts';
+import { formatNumber } from '@/lib/format';
+import { fetchBatches } from '@/lib/public-api';
+import type { BatchListResponse } from '@/types/public';
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'ready'; result: BatchListResponse }
+  | { status: 'error'; message: string };
+
+const filterInputClass =
+  'h-11 w-full rounded-control border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/25';
+
+export function BatchesBrowser() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawQuery = searchParams.toString();
+
+  const normalized = useMemo(
+    () => normalizeBatchParams(new URLSearchParams(rawQuery)),
+    [rawQuery],
+  );
+  const state = normalized.state;
+  const query = useMemo(() => toBatchQuery(state), [state]);
+
+  const [searchInput, setSearchInput] = useState(state.search);
+  const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
+  const [retryCount, setRetryCount] = useState(0);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const updateState = useCallback(
+    (patch: Partial<BatchBrowserState>, resetPage = true) => {
+      const nextState = { ...state, ...patch };
+      if (resetPage) {
+        nextState.page = 1;
+      }
+      router.push(buildBatchUrl(nextState, pathname), { scroll: false });
+    },
+    [pathname, router, state],
+  );
+
+  useEffect(() => {
+    setSearchInput(state.search);
+  }, [state.search]);
+
+  useEffect(() => {
+    if (normalized.changed) {
+      router.replace(buildBatchUrl(state, pathname), { scroll: false });
+    }
+  }, [normalized.changed, pathname, router, state]);
+
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === state.search) {
+      return;
+    }
+
+    debounceRef.current = setTimeout(() => {
+      updateState({ search: trimmed });
+    }, 400);
+
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
+    };
+  }, [searchInput, state.search, updateState]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadState({ status: 'loading' });
+
+    fetchBatches(query, { signal: controller.signal })
+      .then((result) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+        if (result.totalPages > 0 && state.page > result.totalPages) {
+          router.replace(
+            buildBatchUrl({ ...state, page: result.totalPages }, pathname),
+            { scroll: false },
+          );
+          return;
+        }
+        setLoadState({ status: 'ready', result });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
+          return;
+        }
+        setLoadState({
+          status: 'error',
+          message: 'We could not load the harvest batches. Please try again.',
+        });
+      });
+
+    return () => controller.abort();
+  }, [pathname, query, retryCount, router, state]);
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    updateState({ search: searchInput.trim() });
+  };
+
+  const clearFilters = () => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    setSearchInput('');
+    updateState(
+      {
+        search: '',
+        category: '',
+        district: '',
+        sort: DEFAULT_BATCH_SORT,
+        page: 1,
+      },
+      false,
+    );
+  };
+
+  const activeFilters: { key: string; label: string; onRemove: () => void }[] = [];
+  if (state.search) {
+    activeFilters.push({
+      key: 'search',
+      label: `Search: ${state.search}`,
+      onRemove: () => updateState({ search: '' }),
+    });
+  }
+  if (state.category) {
+    activeFilters.push({
+      key: 'category',
+      label: `Category: ${state.category}`,
+      onRemove: () => updateState({ category: '' }),
+    });
+  }
+  if (state.district) {
+    activeFilters.push({
+      key: 'district',
+      label: `District: ${state.district}`,
+      onRemove: () => updateState({ district: '' }),
+    });
+  }
+  if (state.sort !== DEFAULT_BATCH_SORT) {
+    activeFilters.push({
+      key: 'sort',
+      label: `Sort: ${BATCH_SORT_SELECT_OPTIONS.find((option) => option.value === state.sort)?.label ?? state.sort}`,
+      onRemove: () => updateState({ sort: DEFAULT_BATCH_SORT }),
+    });
+  }
+
+  const readyResult = loadState.status === 'ready' ? loadState.result : undefined;
+
+  return (
+    <div className="public-container section-spacing">
+      <PageHeading
+        eyebrow="Harvest marketplace"
+        title="Harvest Batches"
+        description="Search real open batches from verified farmer groups. Every filter and sort runs on the server."
+      />
+
+      <Card className="mt-8 p-5 sm:p-6">
+        <form onSubmit={handleSearchSubmit} className="grid gap-5 md:grid-cols-12">
+          <div className="space-y-1.5 md:col-span-5">
+            <label htmlFor="batch-search" className="text-sm font-medium text-ink">
+              Search by title or crop name
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="batch-search"
+                type="search"
+                maxLength={100}
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="e.g. Himsagar Mango"
+                className={filterInputClass}
+                aria-describedby="batch-search-hint"
+              />
+              <Button type="submit" className="shrink-0 px-4" aria-label="Submit harvest search">
+                <Search className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Search</span>
+              </Button>
+            </div>
+            <p id="batch-search-hint" className="text-xs text-muted">
+              Search updates after a short pause or when you press Search.
+            </p>
+          </div>
+
+          <div className="space-y-1.5 md:col-span-3">
+            <label htmlFor="batch-category" className="text-sm font-medium text-ink">
+              Category
+            </label>
+            <select
+              id="batch-category"
+              value={state.category}
+              onChange={(event) => updateState({ category: event.target.value as BatchBrowserState['category'] })}
+              className={filterInputClass}
+            >
+              <option value="">All categories</option>
+              {CROP_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5 md:col-span-2">
+            <label htmlFor="batch-district" className="text-sm font-medium text-ink">
+              District
+            </label>
+            <select
+              id="batch-district"
+              value={state.district}
+              onChange={(event) => updateState({ district: event.target.value })}
+              className={filterInputClass}
+            >
+              <option value="">All districts</option>
+              {DISTRICTS.map((district) => (
+                <option key={district} value={district}>
+                  {district}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5 md:col-span-2">
+            <label htmlFor="batch-sort" className="text-sm font-medium text-ink">
+              Sort by
+            </label>
+            <select
+              id="batch-sort"
+              value={state.sort}
+              onChange={(event) => updateState({ sort: event.target.value as BatchBrowserState['sort'] })}
+              className={filterInputClass}
+            >
+              {BATCH_SORT_SELECT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </form>
+
+        {activeFilters.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              Active filters
+            </span>
+            {activeFilters.map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                onClick={filter.onRemove}
+                aria-label={`Remove ${filter.label} filter`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-section-green px-3 py-1.5 text-xs font-medium text-brand-deep hover:bg-line"
+              >
+                {filter.label}
+                <span aria-hidden="true">×</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs font-semibold text-brand-primary underline underline-offset-4"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+      </Card>
+
+      <div className="mt-8 flex items-center justify-between gap-4" aria-live="polite">
+        <p className="text-sm text-muted">
+          {readyResult
+            ? `${formatNumber(readyResult.total)} batch${readyResult.total === 1 ? '' : 'es'} found · Page ${readyResult.page} of ${Math.max(readyResult.totalPages, 1)}`
+            : loadState.status === 'error'
+              ? 'Harvest batches are unavailable right now.'
+              : 'Loading harvest batches…'}
+        </p>
+        <p className="hidden text-sm text-muted sm:block">{BATCH_PAGE_SIZE} per page</p>
+      </div>
+
+      <div className="mt-6">
+        {loadState.status === 'loading' && <BatchGridSkeleton count={BATCH_PAGE_SIZE} />}
+
+        {loadState.status === 'error' && (
+          <ErrorState
+            message={loadState.message}
+            onRetry={() => setRetryCount((count) => count + 1)}
+          />
+        )}
+
+        {readyResult && readyResult.data.length === 0 && (
+          <EmptyState
+            title={isFiltered(state) ? 'No batches match these filters' : 'No open harvests yet'}
+            description={
+              isFiltered(state)
+                ? 'Try a wider search or clear the filters to see every open harvest.'
+                : 'Farmers are preparing the next harvest. Please check back soon.'
+            }
+            action={
+              isFiltered(state) ? (
+                <Button type="button" onClick={clearFilters}>
+                  Clear Filters
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setRetryCount((count) => count + 1)}
+                >
+                  Refresh
+                </Button>
+              )
+            }
+          />
+        )}
+
+        {readyResult && readyResult.data.length > 0 && (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {readyResult.data.map((batch) => (
+                <BatchCard key={batch.id} batch={batch} />
+              ))}
+            </div>
+            <Pagination
+              currentPage={readyResult.page}
+              totalPages={readyResult.totalPages}
+              onPageChange={(page) => updateState({ page }, false)}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
