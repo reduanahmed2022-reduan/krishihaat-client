@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { PreOrderPanel } from '@/components/batches/pre-order-panel';
 import { BatchImage } from '@/components/shared/batch-image';
 import { BatchDetailsSkeleton } from '@/components/shared/batch-details-skeleton';
 import { ErrorState } from '@/components/shared/error-state';
@@ -22,7 +23,6 @@ import { StatusBadge } from '@/components/shared/status-badge';
 import { buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ApiRequestError } from '@/lib/api';
-import { getBatchAvailability } from '@/lib/batch-status';
 import { formatBdt, formatDate, formatKg } from '@/lib/format';
 import { fetchBatchById } from '@/lib/public-api';
 import type { Batch } from '@/types/public';
@@ -94,7 +94,6 @@ export function BatchDetails({ id }: BatchDetailsProps) {
   }
 
   const { batch } = state;
-  const availability = getBatchAvailability(batch);
   const progress =
     batch.totalKg > 0
       ? Math.min(100, Math.max(0, Math.round((batch.availableKg / batch.totalKg) * 100)))
@@ -216,9 +215,9 @@ export function BatchDetails({ id }: BatchDetailsProps) {
         </div>
 
         <Card className="h-fit p-5 sm:p-6 lg:sticky lg:top-24">
-          <h2 className="text-xl font-semibold text-brand-deep">Harvest summary</h2>
+          <h2 className="text-xl font-semibold text-brand-deep">Pre-order this harvest</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Review the batch details before pre-ordering becomes available.
+            Reserve your share now. Payment is confirmed only after SSLCommerz validation.
           </p>
 
           <dl className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
@@ -228,21 +227,12 @@ export function BatchDetails({ id }: BatchDetailsProps) {
             <SummaryRow label="Available" value={formatKg(batch.availableKg)} />
           </dl>
 
-          <div
-            className={`mt-5 rounded-control px-4 py-3 text-sm leading-relaxed ${
-              availability.canOrder ? 'bg-section-green text-brand-deep' : 'bg-warning/10 text-warning'
-            }`}
-            role="note"
-          >
-            {availability.canOrder
-              ? 'This batch is open. Pre-ordering will be enabled when online checkout is added in the next phase.'
-              : availability.reason}
-          </div>
+          <PreOrderPanel batch={batch} />
 
           <Link
             href="/batches"
             prefetch={false}
-            className={buttonStyles({ variant: 'secondary', className: 'mt-5 w-full' })}
+            className={buttonStyles({ variant: 'ghost', className: 'mt-4 w-full' })}
           >
             Browse other harvests
           </Link>
@@ -272,3 +262,6 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+
+

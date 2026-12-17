@@ -1,9 +1,9 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -20,8 +20,16 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-export default function LoginPage() {
+function safeNextPath(value: string | null): string {
+  if (!value) return '/';
+  if (!value.startsWith('/') || value.startsWith('//')) return '/';
+  return value;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get('next'));
   const { user, isPending } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -37,9 +45,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isPending && user) {
-      router.replace('/');
+      router.replace(nextPath);
     }
-  }, [isPending, router, user]);
+  }, [isPending, nextPath, router, user]);
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
@@ -47,7 +55,7 @@ export default function LoginPage() {
     const { error } = await authClient.signIn.email({
       email: values.email.trim(),
       password: values.password,
-      callbackURL: '/',
+      callbackURL: nextPath,
     });
 
     if (error) {
@@ -58,7 +66,7 @@ export default function LoginPage() {
     }
 
     toast.success('Logged in successfully.');
-    router.replace('/');
+    router.replace(nextPath);
     router.refresh();
   });
 
@@ -68,7 +76,7 @@ export default function LoginPage() {
 
     const { error } = await authClient.signIn.social({
       provider: 'google',
-      callbackURL: `${window.location.origin}/`,
+      callbackURL: `${window.location.origin}${nextPath}`,
     });
 
     if (error) {
@@ -136,6 +144,14 @@ export default function LoginPage() {
         </Card>
       </div>
     </section>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<section className="public-container section-spacing"><div className="mx-auto max-w-xl rounded-card border border-line bg-surface p-8 text-muted">Loading...</div></section>}>
+      <LoginForm />
+    </Suspense>
   );
 }
 
