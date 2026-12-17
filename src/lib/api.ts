@@ -2,8 +2,23 @@ import { authClient } from '@/lib/auth-client';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
 
-interface ApiErrorPayload {
+interface ApiPayload<T> {
+  success?: boolean;
+  data?: T;
   message?: string;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+}
+
+export interface ApiEnvelope<T> {
+  success: true;
+  data: T;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
 }
 
 export class ApiRequestError extends Error {
@@ -28,7 +43,7 @@ async function getAuthToken(): Promise<string | null> {
   }
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function requestApi<T>(path: string, init: RequestInit): Promise<ApiPayload<T>> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
@@ -39,9 +54,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers,
   });
 
-  const payload = (await response.json().catch(() => null)) as
-    | ({ success?: boolean; data?: T } & ApiErrorPayload)
-    | null;
+  const payload = (await response.json().catch(() => null)) as ApiPayload<T> | null;
 
   if (!response.ok) {
     throw new ApiRequestError(
@@ -50,7 +63,35 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     );
   }
 
-  return (payload?.data ?? payload) as T;
+  if (payload?.success === false) {
+    throw new ApiRequestError(500, payload.message ?? 'The API request was unsuccessful.');
+  }
+
+  return payload ?? {};
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const payload = await requestApi<T>(path, init);
+  return payload.data !== undefined ? payload.data : (payload as T);
+}
+
+export async function apiFetchEnvelope<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<ApiEnvelope<T>> {
+  const payload = await requestApi<T>(path, init);
+  if (payload.data === undefined) {
+    throw new ApiRequestError(500, 'The API response was incomplete. Please try again.');
+  }
+
+  return {
+    success: true,
+    data: payload.data,
+    total: payload.total,
+    page: payload.page,
+    limit: payload.limit,
+    totalPages: payload.totalPages,
+  };
 }
 
 export async function authApiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {

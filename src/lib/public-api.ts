@@ -1,0 +1,48 @@
+import { apiFetch, apiFetchEnvelope, type ApiEnvelope } from '@/lib/api';
+import type { Batch, BatchListResponse, BatchQuery } from '@/types/public';
+
+function setParam(params: URLSearchParams, key: string, value: string | number | undefined): void {
+  if (value !== undefined && value !== '') {
+    params.set(key, String(value));
+  }
+}
+
+export function buildBatchQueryString(query: BatchQuery): string {
+  const params = new URLSearchParams();
+
+  setParam(params, 'available', query.available);
+  setParam(params, 'search', query.search);
+  setParam(params, 'category', query.category);
+  setParam(params, 'district', query.district);
+  setParam(params, 'sort', query.sort);
+  setParam(params, 'page', query.page);
+  setParam(params, 'limit', query.limit);
+
+  return params.toString();
+}
+
+function toListResponse(
+  envelope: ApiEnvelope<Batch[]>,
+  query: BatchQuery,
+): BatchListResponse {
+  const total = envelope.total ?? envelope.data.length;
+  const limit = envelope.limit ?? query.limit ?? envelope.data.length;
+  const page = envelope.page ?? query.page ?? 1;
+  const totalPages =
+    envelope.totalPages ?? (total === 0 ? 0 : Math.ceil(total / Math.max(limit, 1)));
+
+  return { data: envelope.data, total, page, limit, totalPages };
+}
+
+export async function fetchBatches(query: BatchQuery): Promise<BatchListResponse> {
+  const envelope = await apiFetchEnvelope<Batch[]>(`/api/batches?${buildBatchQueryString(query)}`);
+  return toListResponse(envelope, query);
+}
+
+export function fetchLatestAvailableBatches(): Promise<BatchListResponse> {
+  return fetchBatches({ available: 'true', sort: 'newest', limit: 6 });
+}
+
+export function fetchBatchById(id: string): Promise<Batch> {
+  return apiFetch<Batch>(`/api/batches/${encodeURIComponent(id)}`);
+}
