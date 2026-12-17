@@ -34,15 +34,21 @@ function toListResponse(
   return { data: envelope.data, total, page, limit, totalPages };
 }
 
-export async function fetchBatches(query: BatchQuery): Promise<BatchListResponse> {
-  const envelope = await apiFetchEnvelope<Batch[]>(`/api/batches?${buildBatchQueryString(query)}`);
+export async function fetchBatches(
+  query: BatchQuery,
+  init: RequestInit = {},
+): Promise<BatchListResponse> {
+  const envelope = await apiFetchEnvelope<Batch[]>(
+    `/api/batches?${buildBatchQueryString(query)}`,
+    init,
+  );
   return toListResponse(envelope, query);
 }
 
-export function fetchLatestAvailableBatches(): Promise<BatchListResponse> {
-  return fetchBatches({ available: 'true', sort: 'newest', limit: 6 });
+export function fetchLatestAvailableBatches(init: RequestInit = {}): Promise<BatchListResponse> {
+  return fetchBatches({ available: 'true', sort: 'newest', limit: 6 }, init);
 }
 
-export function fetchBatchById(id: string): Promise<Batch> {
-  return apiFetch<Batch>(`/api/batches/${encodeURIComponent(id)}`);
+export function fetchBatchById(id: string, init: RequestInit = {}): Promise<Batch> {
+  return apiFetch<Batch>(`/api/batches/${encodeURIComponent(id)}`, init);
 }
