@@ -8,7 +8,6 @@ const quickLinks = [
   { href: '/', label: 'Home' },
   { href: '/batches', label: 'Harvest Batches' },
   { href: '/about', label: 'About' },
-  { href: '/ai-assistant', label: 'AI Assistant' },
 ] as const;
 
 const socialLinks = [
@@ -56,7 +55,15 @@ export function SiteFooter() {
             </h2>
             <ul className="grid grid-cols-2 gap-2.5 text-sm">
               {CROP_CATEGORIES.map((category) => (
-                <li key={category}>{category}</li>
+                <li key={category}>
+                  <Link
+                    href={`/batches?category=${encodeURIComponent(category)}`}
+                    prefetch={false}
+                    className="transition-colors hover:text-white"
+                  >
+                    {category}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
