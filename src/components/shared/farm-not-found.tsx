@@ -21,7 +21,7 @@ export function FarmNotFound({
           <Sprout className="h-10 w-10" aria-hidden="true" />
         </span>
         <p className="text-sm font-semibold uppercase tracking-widest text-brand-primary">
-          404 · Field not found
+          404 - Field not found
         </p>
         <h1 className="text-3xl font-bold text-brand-deep sm:text-4xl">{title}</h1>
         <p className="leading-relaxed text-muted">{description}</p>
