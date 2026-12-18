@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   ClipboardList,
@@ -72,7 +72,6 @@ export function DashboardShell({
   title: string;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const { user, isPending } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -81,12 +80,13 @@ export function DashboardShell({
   useEffect(() => {
     if (isPending) return;
     if (!user) {
-      const query = searchParams.toString();
-      const path = pathname || '/dashboard/profile';
-      const next = encodeURIComponent(query ? `${path}?${query}` : path);
+      const current = typeof window !== 'undefined'
+        ? `${window.location.pathname}${window.location.search}`
+        : (pathname || '/dashboard/profile');
+      const next = encodeURIComponent(current || '/dashboard/profile');
       router.replace(`/login?next=${next}`);
     }
-  }, [isPending, pathname, router, searchParams, user]);
+  }, [isPending, pathname, router, user]);
 
   useEffect(() => {
     setMobileOpen(false);
