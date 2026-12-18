@@ -1,0 +1,252 @@
+﻿'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import {
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  ReceiptText,
+  UserRound,
+  X,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+import { BrandLogo } from '@/components/layout/brand-logo';
+import { useAuth } from '@/components/providers/auth-provider';
+import { UserAvatar } from '@/components/shared/user-avatar';
+import { buttonStyles } from '@/components/ui/button';
+import { authClient } from '@/lib/auth-client';
+import { cn } from '@/lib/utils';
+import type { Role } from '@/lib/constants';
+
+type NavItem = { href: string; label: string; icon: typeof Home; exact?: boolean };
+
+function navForRole(role: Role): NavItem[] {
+  if (role === 'user') {
+    return [
+      { href: '/dashboard/user', label: 'Overview', icon: LayoutDashboard, exact: true },
+      { href: '/dashboard/user/orders', label: 'My Orders', icon: Package },
+      { href: '/dashboard/user/payments', label: 'Payment History', icon: ReceiptText },
+      { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
+    ];
+  }
+  return [
+    { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
+    { href: '/', label: 'Home', icon: Home, exact: true },
+  ];
+}
+
+function isActive(pathname: string, href: string, exact?: boolean): boolean {
+  if (exact) return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function roleLabel(role: Role): string {
+  if (role === 'operator') return 'Operator';
+  if (role === 'admin') return 'Admin';
+  return 'Buyer';
+}
+
+export function DashboardShell({
+  children,
+  allowRoles,
+  title,
+}: {
+  children: React.ReactNode;
+  allowRoles: Role[];
+  title: string;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, isPending } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (isPending) return;
+    if (!user) {
+      const next = encodeURIComponent(pathname || '/dashboard/profile');
+      router.replace(`/login?next=${next}`);
+    }
+  }, [isPending, pathname, router, user]);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    const { error } = await authClient.signOut();
+    setLoggingOut(false);
+    if (error) {
+      toast.error(error.message ?? 'Logout failed. Please try again.');
+      return;
+    }
+    toast.success('Logged out successfully.');
+    router.replace('/');
+    router.refresh();
+  };
+
+  if (isPending) {
+    return (
+      <div className="min-h-screen bg-cream">
+        <div className="flex min-h-screen items-center justify-center px-4">
+          <div className="w-full max-w-md rounded-card border border-line bg-surface p-8 text-center shadow-soft">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-section-green border-t-brand-primary" aria-hidden="true" />
+            <p className="mt-4 text-sm font-medium text-brand-deep">Loading your dashboard...</p>
+            <p className="mt-1 text-sm text-muted">Please wait while we restore your session.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-cream">
+        <div className="flex min-h-screen items-center justify-center px-4">
+          <p className="text-sm text-muted">Redirecting to login...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const navItems = navForRole(user.role);
+  const allowed = allowRoles.includes(user.role);
+
+  return (
+    <div className="min-h-screen bg-[#f7f4ea]">
+      <div className="flex min-h-screen">
+        {mobileOpen ? (
+          <button
+            type="button"
+            aria-label="Close sidebar menu"
+            className="fixed inset-0 z-40 bg-ink/30 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+        ) : null}
+
+        <aside
+          className={cn(
+            'fixed inset-y-0 left-0 z-50 w-72 border-r border-white/10 bg-brand-deep text-white transition-transform lg:static lg:translate-x-0',
+            mobileOpen ? 'translate-x-0' : '-translate-x-full',
+          )}
+        >
+          <div className="flex h-full flex-col">
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
+              <BrandLogo inverted />
+              <button
+                type="button"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-white/15 text-white lg:hidden"
+                aria-label="Close menu"
+                onClick={() => setMobileOpen(false)}
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="px-5 py-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Dashboard</p>
+              <p className="mt-2 text-sm text-white/80">{roleLabel(user.role)} account</p>
+            </div>
+
+            <nav className="flex-1 space-y-1 px-3" aria-label="Dashboard navigation">
+              {navItems.map((item) => {
+                const active = isActive(pathname, item.href, item.exact);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href + item.label}
+                    href={item.href}
+                    prefetch={false}
+                    className={cn(
+                      'flex items-center gap-3 rounded-control px-3 py-3 text-sm font-medium transition-colors',
+                      active ? 'bg-white/12 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white',
+                    )}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="border-t border-white/10 p-4">
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="flex w-full items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/8 hover:text-white disabled:opacity-60"
+              >
+                <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{loggingOut ? 'Logging out...' : 'Logout'}</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
+            <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-line text-brand-deep lg:hidden"
+                  aria-label="Open dashboard menu"
+                  onClick={() => setMobileOpen(true)}
+                >
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-primary">KrishiHaat</p>
+                  <h1 className="text-xl font-bold text-brand-deep sm:text-2xl">{title}</h1>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Link href="/" prefetch={false} className={buttonStyles({ variant: 'ghost', size: 'sm', className: 'hidden sm:inline-flex' })}>
+                  Home
+                </Link>
+                <div className="flex items-center gap-3 rounded-control border border-line bg-surface px-3 py-2">
+                  <UserAvatar src={user.image} name={user.name} className="h-9 w-9" textClassName="text-sm" />
+                  <div className="hidden min-w-0 sm:block">
+                    <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+                    <p className="text-xs text-muted">{roleLabel(user.role)}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            {allowed ? (
+              children
+            ) : (
+              <div className="mx-auto max-w-2xl rounded-card border border-line bg-surface p-8 shadow-soft">
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-warning">Access restricted</p>
+                <h2 className="mt-2 text-2xl font-bold text-brand-deep">This dashboard area is not for your role</h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Your account is signed in as {roleLabel(user.role).toLowerCase()}. You can continue from your profile.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link href="/dashboard/profile" prefetch={false} className={buttonStyles()}>
+                    Go to profile
+                  </Link>
+                  <Link href="/" prefetch={false} className={buttonStyles({ variant: 'secondary' })}>
+                    Go home
+                  </Link>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}
+
