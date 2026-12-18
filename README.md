@@ -55,7 +55,7 @@ Do **not** put Gemini API keys or payment gateway secrets in the client. Gemini 
 - `/batches` — Browse batches (search/filter/sort)
 - `/batches/:id` — Batch details + pre-order flow
 - `/about` — About / mission / how it works
-- `/ai-assistant` — KrishiHaat AI Assistant (calls server `/api/ai/assistant`)
+- `/ai-assistant` — KrishiHaat Harvest Assistant (buyer-only, calls server `POST /api/ai/harvest-assistant`)
 - `/login` — Login
 - `/register` — Register
 - `/payment/success`, `/payment/fail`, `/payment/cancel` — Payment result pages
