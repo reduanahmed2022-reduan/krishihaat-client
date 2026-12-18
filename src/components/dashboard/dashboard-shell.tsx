@@ -81,9 +81,19 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isPending } = useAuth();
+  const { user, isPending, error, refetch } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [restoreTimedOut, setRestoreTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!isPending) {
+      setRestoreTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRestoreTimedOut(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [isPending]);
 
   useEffect(() => {
     if (isPending) return;
@@ -121,6 +131,43 @@ export function DashboardShell({
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-section-green border-t-brand-primary" aria-hidden="true" />
             <p className="mt-4 text-sm font-medium text-brand-deep">Loading your dashboard...</p>
             <p className="mt-1 text-sm text-muted">Please wait while we restore your session.</p>
+            {restoreTimedOut ? (
+              <div className="mt-5 space-y-3">
+                <p className="text-sm text-muted">
+                  Session restore is taking longer than expected. You can retry or log in again.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <button type="button" className={buttonStyles({ size: 'sm' })} onClick={() => { void refetch(); }}>
+                    Try again
+                  </button>
+                  <Link href={`/login?next=${encodeURIComponent(pathname || '/dashboard/profile')}`} prefetch={false} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>
+                    Go to login
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !user) {
+    return (
+      <div className="min-h-screen bg-cream">
+        <div className="flex min-h-screen items-center justify-center px-4">
+          <div className="w-full max-w-md rounded-card border border-line bg-surface p-8 text-center shadow-soft">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-warning">Session check failed</p>
+            <h2 className="mt-2 text-xl font-bold text-brand-deep">We could not restore your session</h2>
+            <p className="mt-2 text-sm text-muted">Please try again or log in to continue.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <button type="button" className={buttonStyles({ size: 'sm' })} onClick={() => { void refetch(); }}>
+                Try again
+              </button>
+              <Link href={`/login?next=${encodeURIComponent(pathname || '/dashboard/profile')}`} prefetch={false} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>
+                Go to login
+              </Link>
+            </div>
           </div>
         </div>
       </div>
