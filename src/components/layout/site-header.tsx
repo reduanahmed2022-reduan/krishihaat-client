@@ -21,7 +21,7 @@ type NavigationItem =
 const navigationItems: NavigationItem[] = [
   { type: 'link', href: '/', label: 'Home' },
   { type: 'link', href: '/batches', label: 'Harvest Batches' },
-  { type: 'disabled', label: 'AI Assistant', note: 'Available in a later phase' },
+  { type: 'link', href: '/ai-assistant', label: 'AI Assistant' },
   { type: 'link', href: '/about', label: 'About' },
 ];
 
