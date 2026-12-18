@@ -55,14 +55,12 @@ export default function AiAssistantPage() {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);
 
-  const send = async (raw: string) => {
-    const message = raw.trim();
-    if (!message || sending) return;
-    if (message.length < 2) return;
-    if (message.length > MAX_MESSAGE) return;
-
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: message }]);
-    setInput('');
+  const submitMessage = async (message: string, addUserMessage: boolean) => {
+    if (sending) return;
+    if (addUserMessage) {
+      setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: message }]);
+      setInput('');
+    }
     setSending(true);
     try {
       const data = await authApiFetch<AssistantResponse>('/api/ai/harvest-assistant', {
@@ -78,10 +76,17 @@ export default function AiAssistantPage() {
     }
   };
 
+  const send = (raw: string) => {
+    const message = raw.trim();
+    if (!message || sending) return;
+    if (message.length < 2 || message.length > MAX_MESSAGE) return;
+    void submitMessage(message, true);
+  };
+
   const retry = (retryMessage: string, errorId: string) => {
     if (sending) return;
     setMessages((prev) => prev.filter((m) => m.id !== errorId));
-    void send(retryMessage);
+    void submitMessage(retryMessage, false);
   };
 
   if (isPending) {
