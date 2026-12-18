@@ -16,10 +16,10 @@ const AUTH_IMAGE = {
 export function AuthShell({ eyebrow, title, description, children, footer }: AuthShellProps) {
   return (
     <section className="relative overflow-hidden bg-cream">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(31,90,58,0.08),transparent_38%),radial-gradient(circle_at_bottom_right,rgba(200,154,58,0.10),transparent_30%)]" />
-      <div className="public-container relative py-8 sm:py-10 lg:py-14">
-        <div className="grid overflow-hidden rounded-[28px] border border-line/80 bg-surface shadow-soft lg:min-h-[720px] lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="order-2 relative hidden min-h-[320px] lg:order-1 lg:block">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(31,90,58,0.07),transparent_36%),radial-gradient(circle_at_bottom_right,rgba(200,154,58,0.08),transparent_28%)]" />
+      <div className="public-container relative py-6 sm:py-8 lg:py-10">
+        <div className="mx-auto grid max-w-6xl overflow-hidden rounded-[24px] border border-line/80 bg-surface shadow-soft lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="order-2 relative hidden min-h-[420px] lg:order-1 lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={AUTH_IMAGE.src}
@@ -28,38 +28,38 @@ export function AuthShell({ eyebrow, title, description, children, footer }: Aut
               loading="eager"
               decoding="async"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/75 via-brand-deep/25 to-brand-deep/10" />
-            <div className="absolute inset-x-0 bottom-0 p-8 xl:p-10">
-              <div className="max-w-md rounded-2xl border border-white/15 bg-brand-deep/25 p-6 text-white backdrop-blur-[2px]">
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/75">Farm to home</p>
-                <h2 className="mt-3 font-display text-3xl font-bold leading-tight xl:text-4xl">
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/72 via-brand-deep/20 to-brand-deep/10" />
+            <div className="absolute inset-x-0 bottom-0 p-7">
+              <div className="max-w-sm rounded-2xl border border-white/15 bg-brand-deep/20 p-5 text-white backdrop-blur-[2px]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">Farm to home</p>
+                <h2 className="mt-2 font-display text-2xl font-bold leading-tight xl:text-[2rem]">
                   Fresh harvests, planned with care.
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-white/85">
-                  KrishiHaat connects buyers with verified farmer groups for harvest pre-orders, clear pricing, and trusted local delivery planning.
+                <p className="mt-2.5 text-sm leading-relaxed text-white/85">
+                  KrishiHaat connects buyers with verified farmer groups for harvest pre-orders and clear local delivery.
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2 text-xs text-white/85">
-                  <span className="rounded-full border border-white/20 px-3 py-1.5">Verified operators</span>
-                  <span className="rounded-full border border-white/20 px-3 py-1.5">Harvest pre-orders</span>
-                  <span className="rounded-full border border-white/20 px-3 py-1.5">Secure payments</span>
+                <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-white/85">
+                  <span className="rounded-full border border-white/20 px-2.5 py-1">Verified operators</span>
+                  <span className="rounded-full border border-white/20 px-2.5 py-1">Harvest pre-orders</span>
+                  <span className="rounded-full border border-white/20 px-2.5 py-1">Secure payments</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="order-1 flex items-center bg-surface/95 px-5 py-8 sm:px-8 sm:py-10 lg:order-2 lg:px-10 xl:px-14">
+          <div className="order-1 flex items-center bg-surface/95 px-5 py-6 sm:px-7 sm:py-7 lg:order-2 lg:px-9">
             <div className="mx-auto w-full max-w-lg">
-              <BrandLogo className="mb-8" showTagline />
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-primary">{eyebrow}</p>
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-brand-deep sm:text-4xl">{title}</h1>
-              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{description}</p>
-              <div className="mt-8">{children}</div>
-              <div className="mt-6">{footer}</div>
+              <BrandLogo className="mb-5" showTagline />
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-primary">{eyebrow}</p>
+              <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-brand-deep sm:text-3xl">{title}</h1>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+              <div className="mt-5">{children}</div>
+              <div className="mt-4">{footer}</div>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 text-xs text-muted lg:hidden">
+        <div className="mt-3 flex items-center gap-2.5 text-xs text-muted lg:hidden">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-harvest" />
           <span>Verified farmer groups. Clear harvest pre-orders. Trusted local delivery.</span>
         </div>

@@ -123,8 +123,8 @@ export default function RegisterForm() {
         </p>
       }
     >
-      <form className="space-y-5" onSubmit={onSubmit} noValidate>
-        <div className="grid gap-5 sm:grid-cols-2">
+      <form className="space-y-4" onSubmit={onSubmit} noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name" error={errors.name?.message}>
             <input className={inputClass(errors.name?.message)} autoComplete="name" placeholder="Your full name" {...register('name')} />
           </Field>
@@ -133,14 +133,16 @@ export default function RegisterForm() {
           </Field>
         </div>
 
-        <Field label="Password" error={errors.password?.message} hint="At least 8 characters.">
-          <input className={inputClass(errors.password?.message)} type="password" autoComplete="new-password" placeholder="Create a password" {...register('password')} />
-        </Field>
-
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Password" error={errors.password?.message} hint="At least 8 characters.">
+            <input className={inputClass(errors.password?.message)} type="password" autoComplete="new-password" placeholder="Create a password" {...register('password')} />
+          </Field>
           <Field label="Phone" error={errors.phone?.message}>
             <input className={inputClass(errors.phone?.message)} autoComplete="tel" placeholder="01XXXXXXXXX" {...register('phone')} />
           </Field>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="District" error={errors.district?.message}>
             <select className={inputClass(errors.district?.message)} defaultValue="" {...register('district')}>
               <option value="" disabled>Select a district</option>
@@ -149,11 +151,10 @@ export default function RegisterForm() {
               ))}
             </select>
           </Field>
+          <Field label="Address" error={errors.address?.message}>
+            <input className={inputClass(errors.address?.message)} autoComplete="street-address" placeholder="House, area, upazila" {...register('address')} />
+          </Field>
         </div>
-
-        <Field label="Address" error={errors.address?.message}>
-          <textarea className={inputClass(errors.address?.message)} rows={3} autoComplete="street-address" placeholder="House, area, upazila" {...register('address')} />
-        </Field>
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">Account type</legend>

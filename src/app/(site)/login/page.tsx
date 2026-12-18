@@ -101,7 +101,7 @@ function LoginForm() {
         </p>
       }
     >
-      <form className="space-y-5" onSubmit={onSubmit} noValidate>
+      <form className="space-y-4" onSubmit={onSubmit} noValidate>
         <Field label="Email" error={errors.email?.message}>
           <input
             className={inputClass(errors.email?.message)}
@@ -133,7 +133,7 @@ function LoginForm() {
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-3">
+      <div className="my-4 flex items-center gap-3">
         <div className="h-px flex-1 bg-line" />
         <span className="text-xs font-medium uppercase tracking-[0.18em] text-muted">or</span>
         <div className="h-px flex-1 bg-line" />
