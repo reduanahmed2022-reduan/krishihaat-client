@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
+import { LogoMark } from '@/components/layout/brand-logo';
 import { useAuth } from '@/components/providers/auth-provider';
 import { buttonStyles } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
@@ -35,7 +36,6 @@ interface FormState {
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
-const FALLBACK_AVATAR = '/images/harvest-fallback.svg';
 const BLOCKED_IMAGE_HOSTS = new Set(['example.test', 'example.com', 'example.org', 'example.net']);
 
 function shouldBlockImageUrl(src: string): boolean {
@@ -142,7 +142,7 @@ function ProfileContent() {
 
   const previewSrc = useMemo(() => {
     const value = form.image.trim();
-    if (!value || shouldBlockImageUrl(value) || previewBroken) return FALLBACK_AVATAR;
+    if (!value || shouldBlockImageUrl(value) || previewBroken) return '';
     return value;
   }, [form.image, previewBroken]);
 
@@ -219,14 +219,20 @@ function ProfileContent() {
       <Card className="self-start">
         <CardBody className="p-6">
           <div className="flex flex-col items-center text-center">
-            <div className="h-28 w-28 overflow-hidden rounded-full border border-line bg-section-green">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewSrc}
-                alt="Profile preview"
-                className="h-full w-full object-cover"
-                onError={() => setPreviewBroken(true)}
-              />
+            <div className="h-28 w-28 overflow-hidden rounded-full border border-line bg-section-green ring-1 ring-line/60">
+              {previewSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewSrc}
+                  alt="Profile preview"
+                  className="h-full w-full object-cover"
+                  onError={() => setPreviewBroken(true)}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-brand-deep text-white" aria-label="KrishiHaat logo avatar" role="img">
+                  <LogoMark className="h-[72%] w-[72%]" />
+                </div>
+              )}
             </div>
             <h2 className="mt-4 text-lg font-semibold text-brand-deep">{profile.name || 'Your profile'}</h2>
             <p className="mt-1 break-all text-sm text-muted">{profile.email}</p>
@@ -260,7 +266,7 @@ function ProfileContent() {
               </Field>
             </div>
 
-            <Field label="Photo URL" htmlFor="profile-image" error={errors.image} hint="Use a direct image URL. Leave empty to use the default avatar.">
+            <Field label="Photo URL" htmlFor="profile-image" error={errors.image} hint="Use a direct image URL. Leave empty to use the KrishiHaat logo.">
               <input id="profile-image" value={form.image} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setField('image', e.target.value)} placeholder="https://..." autoComplete="url" className={inputClass(errors.image)} />
             </Field>
 

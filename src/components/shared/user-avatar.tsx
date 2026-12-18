@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { LogoMark } from '@/components/layout/brand-logo';
 import { cn } from '@/lib/utils';
 
 const BLOCKED_IMAGE_HOSTS = new Set(['example.test', 'example.com', 'example.org', 'example.net']);
@@ -12,7 +13,13 @@ function shouldBlockImageUrl(src: string): boolean {
   try {
     const url = new URL(value);
     const host = url.hostname.toLowerCase();
-    return BLOCKED_IMAGE_HOSTS.has(host) || host.endsWith('.example.test') || host.endsWith('.example.com') || host.endsWith('.example.org') || host.endsWith('.example.net');
+    return (
+      BLOCKED_IMAGE_HOSTS.has(host) ||
+      host.endsWith('.example.test') ||
+      host.endsWith('.example.com') ||
+      host.endsWith('.example.org') ||
+      host.endsWith('.example.net')
+    );
   } catch {
     return false;
   }
@@ -22,7 +29,6 @@ export function UserAvatar({
   src,
   name,
   className,
-  textClassName,
 }: {
   src?: string | null;
   name?: string | null;
@@ -37,26 +43,30 @@ export function UserAvatar({
   }, [safeSrc]);
 
   const showImage = safeSrc && !broken && !shouldBlockImageUrl(safeSrc);
-  const initial = (name?.trim() || 'U').charAt(0).toUpperCase();
+  const alt = name?.trim() ? `${name.trim()} profile photo` : 'Profile photo';
 
   if (showImage) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={safeSrc}
-        alt=""
+        alt={alt}
         onError={() => setBroken(true)}
-        className={cn('rounded-full object-cover bg-section-green', className)}
+        className={cn('rounded-full object-cover bg-section-green ring-1 ring-line', className)}
       />
     );
   }
 
   return (
     <div
-      aria-hidden="true"
-      className={cn('flex items-center justify-center rounded-full bg-section-green font-semibold text-brand-deep', className, textClassName)}
+      aria-label={name?.trim() ? `${name.trim()} profile` : 'Profile'}
+      role="img"
+      className={cn(
+        'flex items-center justify-center overflow-hidden rounded-full bg-brand-deep text-white ring-1 ring-line/60',
+        className,
+      )}
     >
-      {initial}
+      <LogoMark className="h-[72%] w-[72%]" />
     </div>
   );
 }

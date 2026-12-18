@@ -9,7 +9,7 @@ interface BrandLogoProps {
   showTagline?: boolean;
 }
 
-function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 48 48"
