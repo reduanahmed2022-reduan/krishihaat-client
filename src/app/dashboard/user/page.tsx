@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Package, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
+import { Package, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { labelOrderStatus, labelPaymentStatus, orderTone, paymentTone, StatusPill } from '@/components/dashboard/status-pill';
@@ -133,7 +133,7 @@ function OverviewContent() {
                 <p className="mt-1 text-sm text-muted">Your latest pre-orders at a glance.</p>
               </div>
               <Link href="/dashboard/user/orders" prefetch={false} className={buttonStyles({ variant: 'ghost', size: 'sm' })}>
-                View all <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                View all
               </Link>
             </div>
             <div className="divide-y divide-line">

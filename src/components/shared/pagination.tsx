@@ -1,5 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-
 import { cn } from '@/lib/utils';
 
 interface PaginationProps {
@@ -51,7 +49,6 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         disabled={currentPage <= 1}
         aria-label="Previous page"
       >
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         Previous
       </button>
 
@@ -82,7 +79,6 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         aria-label="Next page"
       >
         Next
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </nav>
   );

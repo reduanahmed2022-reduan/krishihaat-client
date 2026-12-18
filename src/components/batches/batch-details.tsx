@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft,
   CalendarDays,
   MapPin,
   Package,
@@ -120,7 +119,6 @@ export function BatchDetails({ id }: BatchDetailsProps) {
         prefetch={false}
         className="inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to Harvest Batches
       </Link>
 

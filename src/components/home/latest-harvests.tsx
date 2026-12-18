@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Sprout } from 'lucide-react';
+import { Sprout } from 'lucide-react';
 
 import { BatchCard } from '@/components/batches/batch-card';
 import { BatchGridSkeleton } from '@/components/shared/batch-grid-skeleton';
@@ -62,7 +62,6 @@ export function LatestHarvests() {
           className={buttonStyles({ variant: 'secondary', className: 'self-start sm:self-auto' })}
         >
           View All Harvests
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
 
