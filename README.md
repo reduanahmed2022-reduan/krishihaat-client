@@ -1,6 +1,6 @@
-# KrishiHaat Client
+﻿# KrishiHaat Client
 
-Frontend web app for KrishiHaat — a crop pre-order platform connecting farmer groups (operators) with buyers in Bangladesh.
+Frontend web app for KrishiHaat â€” a crop pre-order platform connecting farmer groups (operators) with buyers in Bangladesh.
 
 ## Overview
 
@@ -51,28 +51,28 @@ Do **not** put Gemini API keys or payment gateway secrets in the client. Gemini 
 ## Key Routes / Pages
 
 ### Public
-- `/` — Home (hero, how it works, crop categories, upcoming harvests, trust/impact, CTA)
-- `/batches` — Browse batches (search/filter/sort)
-- `/batches/:id` — Batch details + pre-order flow
-- `/about` — About / mission / how it works
-- `/ai-assistant` — KrishiHaat Harvest Assistant (buyer-only, calls server `POST /api/ai/harvest-assistant`)
-- `/login` — Login
-- `/register` — Register
-- `/payment/success`, `/payment/fail`, `/payment/cancel` — Payment result pages
-- `not-found` — 404 page
+- `/` â€” Home (hero, how it works, crop categories, upcoming harvests, trust/impact, CTA)
+- `/batches` â€” Browse batches (search/filter/sort)
+- `/batches/:id` â€” Batch details + pre-order flow
+- `/about` â€” About / mission / how it works
+- `/ai-assistant` â€” KrishiHaat Harvest Assistant (buyer-only, calls server `POST /api/ai/harvest-assistant`)
+- `/login` â€” Login
+- `/register` â€” Register
+- `/payment/success`, `/payment/fail`, `/payment/cancel` â€” Payment result pages
+- `not-found` â€” 404 page
 
 ### Dashboards (protected by role)
-- `/dashboard/profile` — Profile (all roles)
-- `/dashboard/my-orders` — User orders
-- `/dashboard/payments` — User payments
-- `/dashboard/operator` — Operator overview
-- `/dashboard/operator/batches` — Operator batch management
-- `/dashboard/operator/orders` — Operator order management
-- `/dashboard/admin` — Admin overview
-- `/dashboard/admin/users` — Admin user management
-- `/dashboard/admin/crops` — Admin crop management
-- `/dashboard/admin/batches` — Admin batch management
-- `/dashboard/admin/payments` — Admin payment monitoring
+- `/dashboard/profile` â€” Profile (all roles)
+- `/dashboard/my-orders` â€” User orders
+- `/dashboard/payments` â€” User payments
+- `/dashboard/operator` â€” Operator overview
+- `/dashboard/operator/batches` â€” Operator batch management
+- `/dashboard/operator/orders` â€” Operator order management
+- `/dashboard/admin` â€” Admin overview
+- `/dashboard/admin/users` â€” Admin user management
+- `/dashboard/admin/crops` â€” Admin crop management
+- `/dashboard/admin/batches` â€” Admin batch management
+- `/dashboard/admin/payments` â€” Admin payment monitoring
 
 ## Auth / API Integration Notes
 
@@ -93,10 +93,14 @@ Do **not** put Gemini API keys or payment gateway secrets in the client. Gemini 
 
 - Real SSLCommerz sandbox end-to-end flow remains **UNTESTED/BLOCKED** until server-side SSLCommerz Store ID/Password are configured.
 - Google sign-in requires valid Google OAuth credentials and correct origin/redirect setup.
-- Live URLs / GitHub repo links / credentials are intentionally not included.
+
+## Repositories
+- Client: https://github.com/reduanahmed2022-reduan/krishihaat-client
+- Server: https://github.com/reduanahmed2022-reduan/krishihaat-server
 
 ## Image / Content Notes
 
 - UI uses real photography (Unsplash, Unsplash License) for marketplace/farm/crop visuals where appropriate.
 - Seeded crop/batch images and their source/licence are documented in `krishihaat-server/README.md`.
 - No fake awards, fake reviews, fake customer counts, or lorem ipsum placeholder marketing claims are used.
+
