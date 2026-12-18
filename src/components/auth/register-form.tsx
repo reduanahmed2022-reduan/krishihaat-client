@@ -113,7 +113,7 @@ export default function RegisterForm() {
     <AuthShell
       eyebrow="Join KrishiHaat"
       title="Create your account"
-      description="Register as a buyer or as a farmer/operator. Admin accounts cannot be self-registered."
+      description="Register as a buyer or farmer/operator. Admin accounts cannot be self-registered."
       footer={
         <p className="text-sm text-muted">
           Already have an account?{' '}
@@ -123,8 +123,8 @@ export default function RegisterForm() {
         </p>
       }
     >
-      <form className="space-y-4" onSubmit={onSubmit} noValidate>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <form className="space-y-3.5" onSubmit={onSubmit} noValidate>
+        <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Full name" error={errors.name?.message}>
             <input className={inputClass(errors.name?.message)} autoComplete="name" placeholder="Your full name" {...register('name')} />
           </Field>
@@ -133,7 +133,7 @@ export default function RegisterForm() {
           </Field>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Password" error={errors.password?.message} hint="At least 8 characters.">
             <input className={inputClass(errors.password?.message)} type="password" autoComplete="new-password" placeholder="Create a password" {...register('password')} />
           </Field>
@@ -142,7 +142,7 @@ export default function RegisterForm() {
           </Field>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="District" error={errors.district?.message}>
             <select className={inputClass(errors.district?.message)} defaultValue="" {...register('district')}>
               <option value="" disabled>Select a district</option>
@@ -156,21 +156,21 @@ export default function RegisterForm() {
           </Field>
         </div>
 
-        <fieldset className="space-y-2">
+        <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium text-ink">Account type</legend>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${selectedRole === 'user' ? 'border-brand-primary bg-brand-primary/[0.04] ring-2 ring-brand-primary/10' : 'border-line bg-cream/30 hover:border-brand-primary/30'}`}>
-              <input type="radio" value="user" className="mt-1 h-4 w-4 accent-brand-primary" {...register('role')} />
+            <label className={`flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-2.5 transition ${selectedRole === 'user' ? 'border-brand-primary bg-brand-primary/[0.04] ring-2 ring-brand-primary/10' : 'border-line bg-cream/30 hover:border-brand-primary/30'}`}>
+              <input type="radio" value="user" className="mt-0.5 h-4 w-4 accent-brand-primary" {...register('role')} />
               <span>
                 <span className="block text-sm font-medium text-ink">Buyer (User)</span>
-                <span className="mt-0.5 block text-xs text-muted">Pre-order harvests and track orders.</span>
+                <span className="block text-xs text-muted">Pre-order harvests and track orders.</span>
               </span>
             </label>
-            <label className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${selectedRole === 'operator' ? 'border-brand-primary bg-brand-primary/[0.04] ring-2 ring-brand-primary/10' : 'border-line bg-cream/30 hover:border-brand-primary/30'}`}>
-              <input type="radio" value="operator" className="mt-1 h-4 w-4 accent-brand-primary" {...register('role')} />
+            <label className={`flex cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-2.5 transition ${selectedRole === 'operator' ? 'border-brand-primary bg-brand-primary/[0.04] ring-2 ring-brand-primary/10' : 'border-line bg-cream/30 hover:border-brand-primary/30'}`}>
+              <input type="radio" value="operator" className="mt-0.5 h-4 w-4 accent-brand-primary" {...register('role')} />
               <span>
                 <span className="block text-sm font-medium text-ink">Farmer / Operator</span>
-                <span className="mt-0.5 block text-xs text-muted">List harvest batches after verification.</span>
+                <span className="block text-xs text-muted">List harvest batches after verification.</span>
               </span>
             </label>
           </div>
@@ -219,7 +219,7 @@ function Field({
 }
 
 function inputClass(hasError?: string): string {
-  return `w-full rounded-xl border bg-cream/40 px-3.5 py-3 text-sm text-ink placeholder:text-muted/60 transition focus:border-brand-primary/40 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand-primary/10 ${
+  return `w-full rounded-xl border bg-cream/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition focus:border-brand-primary/40 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand-primary/10 ${
     hasError ? 'border-danger/70 bg-danger/[0.02]' : 'border-line'
   }`;
 }

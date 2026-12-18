@@ -91,7 +91,7 @@ function LoginForm() {
     <AuthShell
       eyebrow="Welcome back"
       title="Log in to KrishiHaat"
-      description="Access your orders, dashboard, and harvest pre-orders with your account."
+      description="Access your dashboard and harvest pre-orders."
       footer={
         <p className="text-sm text-muted">
           New to KrishiHaat?{' '}
@@ -179,7 +179,7 @@ function Field({
 }
 
 function inputClass(hasError?: string): string {
-  return `w-full rounded-xl border bg-cream/40 px-3.5 py-3 text-sm text-ink placeholder:text-muted/60 transition focus:border-brand-primary/40 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand-primary/10 ${
+  return `w-full rounded-xl border bg-cream/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition focus:border-brand-primary/40 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand-primary/10 ${
     hasError ? 'border-danger/70 bg-danger/[0.02]' : 'border-line'
   }`;
 }
