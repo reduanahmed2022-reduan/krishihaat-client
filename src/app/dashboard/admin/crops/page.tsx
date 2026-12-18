@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
+// (using native img for admin-entered crop URLs)
 import { Pencil, Plus, Power, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -20,7 +20,7 @@ const emptyForm: FormState = { name: '', category: '', image: '', season: '', de
 function CropImage({ src, alt }: { src: string; alt: string }) {
   const [broken, setBroken] = useState(false);
   if (!src || broken) return <div className="flex h-14 w-14 items-center justify-center rounded-control bg-section-green text-xs font-semibold text-brand-primary">Crop</div>;
-  return <Image src={src} alt={alt} width={56} height={56} className="h-14 w-14 rounded-control border border-line object-cover" onError={() => setBroken(true)} unoptimized />;
+  return <img src={src} alt={alt} width={56} height={56} className="h-14 w-14 rounded-control border border-line object-cover" onError={() => setBroken(true)} loading="lazy" />;
 }
 
 function StatusBadge({ active }: { active: boolean }) {
@@ -148,7 +148,7 @@ export default function AdminCropsPage() {
                       <CropImage src={crop.image} alt={crop.name} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2"><p className="font-medium text-ink">{crop.name}</p><StatusBadge active={crop.isActive} /></div>
-                        <p className="mt-1 text-xs text-muted">{crop.category} · {crop.season}</p>
+                        <p className="mt-1 text-xs text-muted">{crop.category} � {crop.season}</p>
                       </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
