@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, LogOut, Menu, UserRound, X, LayoutDashboard } from 'lucide-react';
+import { LogOut, Menu, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -148,44 +148,46 @@ export function SiteHeader() {
           {isPending ? (
             <span className="text-sm text-muted">Checking session...</span>
           ) : user ? (
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-3 rounded-control border border-line bg-cream px-3 py-2 text-left transition-colors hover:border-brand-primary/30"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-              >
-                <UserAvatar src={user.image} name={user.name} className="h-8 w-8" textClassName="text-xs" />
-                <span className="max-w-36 truncate text-sm font-medium text-ink">{user.name}</span>
-                <ChevronDown className={cn('h-4 w-4 text-muted transition-transform', menuOpen && 'rotate-180')} aria-hidden="true" />
-              </button>
+            <>
+              <Link href={dashboardHref(user.role)} prefetch={false} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>
+                Dashboard
+              </Link>
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-2.5 rounded-control border border-line bg-cream px-2.5 py-2 text-left transition-colors hover:border-brand-primary/30"
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  aria-label="Open profile menu"
+                >
+                  <UserAvatar src={user.image} name={user.name} className="h-8 w-8" textClassName="text-xs" />
+                  <span className="max-w-28 truncate text-sm font-medium text-ink">{user.name}</span>
+                </button>
 
-              {menuOpen ? (
-                <div className="absolute right-0 mt-2 w-64 rounded-card border border-line bg-surface p-2 shadow-soft" role="menu">
-                  <div className="border-b border-line px-3 py-3">
-                    <p className="truncate text-sm font-medium text-ink">{user.name}</p>
-                    <p className="mt-1 truncate text-xs text-muted">{user.email}</p>
-                    <span className="mt-2 inline-flex rounded-full bg-section-green px-2.5 py-1 text-[11px] font-semibold text-brand-deep">
-                      {roleLabel(user.role)}
-                    </span>
+                {menuOpen ? (
+                  <div className="absolute right-0 mt-2 w-64 rounded-card border border-line bg-surface p-2 shadow-soft" role="menu">
+                    <div className="border-b border-line px-3 py-3">
+                      <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+                      <p className="mt-1 truncate text-xs text-muted">{user.email}</p>
+                      <span className="mt-2 inline-flex rounded-full bg-section-green px-2.5 py-1 text-[11px] font-semibold text-brand-deep">
+                        {roleLabel(user.role)}
+                      </span>
+                    </div>
+                    <div className="py-1">
+                      <Link href="/dashboard/profile" prefetch={false} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-control px-3 py-2 text-sm text-ink hover:bg-cream" role="menuitem">
+                        <UserRound className="h-4 w-4 text-muted" aria-hidden="true" /> Profile
+                      </Link>
+                    </div>
+                    <div className="border-t border-line pt-1">
+                      <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-sm text-danger hover:bg-danger/5 disabled:opacity-60" role="menuitem">
+                        <LogOut className="h-4 w-4" aria-hidden="true" /> {loggingOut ? 'Logging out...' : 'Logout'}
+                      </button>
+                    </div>
                   </div>
-                  <div className="py-1">
-                    <Link href={dashboardHref(user.role)} prefetch={false} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-control px-3 py-2 text-sm text-ink hover:bg-cream" role="menuitem">
-                      <LayoutDashboard className="h-4 w-4 text-muted" aria-hidden="true" /> Dashboard
-                    </Link>
-                    <Link href="/dashboard/profile" prefetch={false} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-control px-3 py-2 text-sm text-ink hover:bg-cream" role="menuitem">
-                      <UserRound className="h-4 w-4 text-muted" aria-hidden="true" /> Profile
-                    </Link>
-                  </div>
-                  <div className="border-t border-line pt-1">
-                    <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-sm text-danger hover:bg-danger/5 disabled:opacity-60" role="menuitem">
-                      <LogOut className="h-4 w-4" aria-hidden="true" /> {loggingOut ? 'Logging out...' : 'Logout'}
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </div>
+                ) : null}
+              </div>
+            </>
           ) : (
             <>
               <Link href="/login" prefetch={false} className={buttonStyles({ variant: 'ghost' })}>
