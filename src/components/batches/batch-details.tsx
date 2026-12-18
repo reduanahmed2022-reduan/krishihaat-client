@@ -18,6 +18,7 @@ import { BatchImage } from '@/components/shared/batch-image';
 import { BatchDetailsSkeleton } from '@/components/shared/batch-details-skeleton';
 import { ErrorState } from '@/components/shared/error-state';
 import { FarmNotFound } from '@/components/shared/farm-not-found';
+import { OrganicBadge } from '@/components/shared/organic-badge';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -139,12 +140,17 @@ export function BatchDetails({ id }: BatchDetailsProps) {
             <p className="mt-3 max-w-2xl leading-relaxed text-muted">{batch.description}</p>
           </div>
 
-          <BatchImage
-            src={batch.image}
-            alt={`${batch.title}: ${batch.cropName} harvest from ${batch.farmName}`}
-            className="aspect-[16/10] rounded-card border border-line"
-            priority
-          />
+          <div className="relative">
+            <BatchImage
+              src={batch.image}
+              alt={`${batch.title}: ${batch.cropName} harvest from ${batch.farmName}`}
+              className="aspect-[16/10] rounded-card border border-line"
+              priority
+            />
+            <div className="absolute left-4 top-4">
+              <OrganicBadge />
+            </div>
+          </div>
 
           <Card className="p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-brand-deep">Harvest facts</h2>

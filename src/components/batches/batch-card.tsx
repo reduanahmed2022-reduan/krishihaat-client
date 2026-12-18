@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarDays, MapPin } from 'lucide-react';
 
 import { BatchImage } from '@/components/shared/batch-image';
+import { OrganicBadge } from '@/components/shared/organic-badge';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { buttonStyles } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -43,6 +44,9 @@ export function BatchCard({ batch }: BatchCardProps) {
             imageClassName={shouldReduceMotion ? undefined : 'transition-transform duration-300 group-hover:scale-[1.04]'}
           />
           <div className="absolute left-3 top-3">
+            <OrganicBadge />
+          </div>
+          <div className="absolute right-3 top-3">
             <StatusBadge batch={batch} />
           </div>
         </div>
