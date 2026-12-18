@@ -10,6 +10,7 @@ import { authApiFetch, ApiRequestError } from '@/lib/api';
 import { getBatchAvailability } from '@/lib/batch-status';
 import { DISTRICTS } from '@/lib/districts';
 import { formatBdt, formatKg } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import type { Batch } from '@/types/public';
 
 interface PreOrderPanelProps {
@@ -50,6 +51,14 @@ export function PreOrderPanel({ batch }: PreOrderPanelProps) {
     return <p className="mt-5 text-sm text-muted">Checking your account...</p>;
   }
 
+  if (!availability.canOrder) {
+    return (
+      <div className="mt-5 rounded-control bg-warning/10 px-4 py-3 text-sm leading-relaxed text-warning" role="note">
+        {availability.reason}
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="mt-5 space-y-4">
@@ -71,14 +80,6 @@ export function PreOrderPanel({ batch }: PreOrderPanelProps) {
     return (
       <div className="mt-5 rounded-control bg-warning/10 px-4 py-3 text-sm leading-relaxed text-warning" role="note">
         Only buyers can place orders.
-      </div>
-    );
-  }
-
-  if (!availability.canOrder) {
-    return (
-      <div className="mt-5 rounded-control bg-warning/10 px-4 py-3 text-sm leading-relaxed text-warning" role="note">
-        {availability.reason}
       </div>
     );
   }
@@ -258,19 +259,47 @@ function PreOrderForm({
       </Field>
 
       <Field label="Quantity (kg)" htmlFor="order-quantity" error={errors.quantityKg} required hint={`Minimum ${batch.minOrderKg} kg, up to ${batch.availableKg} kg available.`}>
-        <input
-          id="order-quantity"
-          className={inputClass(errors.quantityKg)}
-          type="number"
-          min={batch.minOrderKg}
-          max={batch.availableKg}
-          step={1}
-          inputMode="numeric"
-          value={values.quantityKg}
-          onChange={(e) => setField('quantityKg', e.target.value)}
-          aria-invalid={!!errors.quantityKg}
-          aria-describedby={errors.quantityKg ? 'order-quantity-error' : 'order-quantity-hint'}
-        />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Decrease quantity"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-lg font-medium text-brand-deep transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isSubmitting || (Number.isInteger(quantity) && quantity <= batch.minOrderKg)}
+            onClick={() => {
+              const current = Number(values.quantityKg);
+              const next = Number.isInteger(current) ? Math.max(batch.minOrderKg, current - 1) : batch.minOrderKg;
+              setField('quantityKg', String(next));
+            }}
+          >
+            -
+          </button>
+          <input
+            id="order-quantity"
+            className={cn(inputClass(errors.quantityKg), 'text-center tabular-nums')}
+            type="number"
+            min={batch.minOrderKg}
+            max={batch.availableKg}
+            step={1}
+            inputMode="numeric"
+            value={values.quantityKg}
+            onChange={(e) => setField('quantityKg', e.target.value)}
+            aria-invalid={!!errors.quantityKg}
+            aria-describedby={errors.quantityKg ? 'order-quantity-error' : 'order-quantity-hint'}
+          />
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-lg font-medium text-brand-deep transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isSubmitting || (Number.isInteger(quantity) && quantity >= batch.availableKg)}
+            onClick={() => {
+              const current = Number(values.quantityKg);
+              const next = Number.isInteger(current) ? Math.min(batch.availableKg, current + 1) : batch.minOrderKg;
+              setField('quantityKg', String(next));
+            }}
+          >
+            +
+          </button>
+        </div>
       </Field>
 
       <div className="rounded-control border border-line bg-cream px-4 py-4" aria-live="polite">
