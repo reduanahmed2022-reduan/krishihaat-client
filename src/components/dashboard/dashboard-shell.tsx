@@ -7,12 +7,15 @@ import {
   ClipboardList,
   Home,
   LayoutDashboard,
+  Leaf,
   LogOut,
   Menu,
   Package,
   PlusCircle,
   ReceiptText,
+  ShoppingBasket,
   UserRound,
+  Users,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -46,6 +49,11 @@ function navForRole(role: Role): NavItem[] {
     ];
   }
   return [
+    { href: '/dashboard/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
+    { href: '/dashboard/admin/crops', label: 'Manage Crops', icon: Leaf },
+    { href: '/dashboard/admin/users', label: 'Manage Users', icon: Users },
+    { href: '/dashboard/admin/batches', label: 'All Batches', icon: ShoppingBasket },
+    { href: '/dashboard/admin/transactions', label: 'Transactions', icon: ReceiptText },
     { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
     { href: '/', label: 'Home', icon: Home, exact: true },
   ];

@@ -42,7 +42,7 @@ function roleLabel(role: Role): string {
 function dashboardHref(role: Role): string {
   if (role === 'user') return '/dashboard/user';
   if (role === 'operator') return '/dashboard/operator';
-  return '/dashboard/profile';
+  return '/dashboard/admin';
 }
 
 interface NavigationItemViewProps {

@@ -27,7 +27,7 @@ export default function DashboardIndexPage() {
       return;
     }
 
-    router.replace('/dashboard/profile');
+    router.replace('/dashboard/admin');
   }, [isPending, router, user]);
 
   return (
