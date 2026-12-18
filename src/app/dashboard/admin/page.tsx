@@ -21,10 +21,10 @@ interface AdminStats {
 
 function StatCard({ label, value, note, icon: Icon }: { label: string; value: string; note: string; icon: typeof Users }) {
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardBody className="p-5">
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-medium text-muted">{label}</p>
             <p className="mt-2 text-3xl font-bold text-brand-deep">{value}</p>
             <p className="mt-2 text-xs leading-relaxed text-muted">{note}</p>
@@ -69,7 +69,7 @@ export default function AdminOverviewPage() {
         </Card>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
         {loading ? (
           Array.from({ length: 5 }).map((_, i) => (
             <Card key={i}><CardBody className="p-5"><div className="h-24 animate-pulse rounded-control bg-cream" /></CardBody></Card>
