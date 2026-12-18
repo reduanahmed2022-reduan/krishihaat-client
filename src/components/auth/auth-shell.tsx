@@ -17,9 +17,9 @@ export function AuthShell({ eyebrow, title, description, children, footer }: Aut
   return (
     <section className="relative overflow-hidden bg-cream">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(31,90,58,0.06),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(200,154,58,0.07),transparent_26%)]" />
-      <div className="mx-auto flex min-h-screen w-full max-w-6xl items-center px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl items-center px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         <div className="grid w-full overflow-hidden rounded-[22px] border border-line/80 bg-surface shadow-soft lg:grid-cols-[0.88fr_1.12fr]">
-          <div className="relative hidden min-h-[560px] lg:block">
+          <div className="relative hidden min-h-[500px] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={AUTH_IMAGE.src}
