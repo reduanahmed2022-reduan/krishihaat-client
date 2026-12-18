@@ -14,6 +14,15 @@ const dateFormatter = new Intl.DateTimeFormat('en-BD', {
   timeZone: 'UTC',
 });
 
+const dateTimeFormatter = new Intl.DateTimeFormat('en-BD', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+
 export function formatBdt(value: number): string {
   return bdtFormatter.format(value);
 }
@@ -32,4 +41,13 @@ export function formatDate(value: string | Date): string {
     return '—';
   }
   return dateFormatter.format(date);
+}
+
+export function formatDateTime(value: string | Date | null): string {
+  if (!value) return '—';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  return dateTimeFormatter.format(date);
 }
