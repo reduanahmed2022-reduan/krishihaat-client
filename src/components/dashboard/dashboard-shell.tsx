@@ -201,11 +201,11 @@ export function DashboardShell({
 
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-50 w-72 border-r border-white/10 bg-brand-deep text-white transition-transform lg:static lg:translate-x-0',
+            'fixed inset-y-0 left-0 z-50 w-72 border-r border-white/10 bg-brand-deep text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >
-          <div className="flex h-full flex-col">
+          <div className="flex h-full max-h-screen flex-col">
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
               <BrandLogo inverted />
               <button
@@ -218,34 +218,42 @@ export function DashboardShell({
               </button>
             </div>
 
-            <div className="px-5 py-5">
+            <div className="border-b border-white/10 px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Dashboard</p>
-              <p className="mt-2 text-sm text-white/80">{roleLabel(user.role)} account</p>
+              <div className="mt-3 flex items-center gap-3">
+                <UserAvatar src={user.image} name={user.name} className="h-10 w-10 shrink-0 ring-1 ring-white/15" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-white">{user.name}</p>
+                  <p className="truncate text-xs text-white/65">{roleLabel(user.role)} account</p>
+                </div>
+              </div>
             </div>
 
-            <nav className="flex-1 space-y-1 px-3" aria-label="Dashboard navigation">
-              {navItems.map((item) => {
-                const active = isActive(pathname, item.href, item.exact);
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href + item.label}
-                    href={item.href}
-                    prefetch={false}
-                    className={cn(
-                      'flex items-center gap-3 rounded-control px-3 py-3 text-sm font-medium transition-colors',
-                      active ? 'bg-white/12 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white',
-                    )}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
+            <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-3" aria-label="Dashboard navigation">
+              <div className="space-y-1">
+                {navItems.map((item) => {
+                  const active = isActive(pathname, item.href, item.exact);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href + item.label}
+                      href={item.href}
+                      prefetch={false}
+                      className={cn(
+                        'flex items-center gap-3 rounded-control px-3 py-3 text-sm font-medium transition-colors',
+                        active ? 'bg-white/12 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white',
+                      )}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </nav>
 
-            <div className="border-t border-white/10 p-4">
+            <div className="mt-auto border-t border-white/10 p-4">
               <button
                 type="button"
                 onClick={handleLogout}
