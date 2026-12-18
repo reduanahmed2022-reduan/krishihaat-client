@@ -22,6 +22,11 @@ export default function DashboardIndexPage() {
       return;
     }
 
+    if (user.role === 'operator') {
+      router.replace('/dashboard/operator');
+      return;
+    }
+
     router.replace('/dashboard/profile');
   }, [isPending, router, user]);
 

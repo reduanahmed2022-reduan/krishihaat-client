@@ -1,14 +1,16 @@
 ﻿'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  ClipboardList,
   Home,
   LayoutDashboard,
   LogOut,
   Menu,
   Package,
+  PlusCircle,
   ReceiptText,
   UserRound,
   X,
@@ -32,6 +34,15 @@ function navForRole(role: Role): NavItem[] {
       { href: '/dashboard/user/orders', label: 'My Orders', icon: Package },
       { href: '/dashboard/user/payments', label: 'Payment History', icon: ReceiptText },
       { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
+    ];
+  }
+  if (role === 'operator') {
+    return [
+      { href: '/dashboard/operator', label: 'Overview', icon: LayoutDashboard, exact: true },
+      { href: '/dashboard/operator/add-batch', label: 'Add Batch', icon: PlusCircle },
+      { href: '/dashboard/operator/my-batches', label: 'My Batches', icon: ClipboardList },
+      { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
+      { href: '/', label: 'Home', icon: Home, exact: true },
     ];
   }
   return [
@@ -61,6 +72,7 @@ export function DashboardShell({
   title: string;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const { user, isPending } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -69,10 +81,12 @@ export function DashboardShell({
   useEffect(() => {
     if (isPending) return;
     if (!user) {
-      const next = encodeURIComponent(pathname || '/dashboard/profile');
+      const query = searchParams.toString();
+      const path = pathname || '/dashboard/profile';
+      const next = encodeURIComponent(query ? `${path}?${query}` : path);
       router.replace(`/login?next=${next}`);
     }
-  }, [isPending, pathname, router, user]);
+  }, [isPending, pathname, router, searchParams, user]);
 
   useEffect(() => {
     setMobileOpen(false);
