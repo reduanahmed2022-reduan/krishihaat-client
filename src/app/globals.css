@@ -6,19 +6,19 @@
 
 @layer base {
   :root {
-    --color-brand-deep: #14532d;
-    --color-brand-primary: #166534;
-    --color-brand-fresh: #22c55e;
-    --color-harvest: #f59e0b;
-    --color-cream: #faf7f0;
-    --color-section: #f1f5ec;
+    --color-brand-deep: #143d2a;
+    --color-brand-primary: #1f5a3a;
+    --color-brand-fresh: #5f8f68;
+    --color-harvest: #c89a3a;
+    --color-cream: #faf8f3;
+    --color-section: #f3f5ef;
     --color-surface: #ffffff;
-    --color-ink: #1c2a1e;
-    --color-muted: #5f6f61;
-    --color-line: #e3e8dd;
-    --color-danger: #dc2626;
-    --color-warning: #d97706;
-    --color-info: #2563eb;
+    --color-ink: #1f2a22;
+    --color-muted: #5e6a61;
+    --color-line: #e4e7df;
+    --color-danger: #c84b3a;
+    --color-warning: #c89a3a;
+    --color-info: #3f6f8f;
   }
 
   html {
