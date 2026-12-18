@@ -8,9 +8,9 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
+import { AuthShell } from '@/components/auth/auth-shell';
 import { useAuth } from '@/components/providers/auth-provider';
 import { Button, buttonStyles } from '@/components/ui/button';
-import { Card, CardBody } from '@/components/ui/card';
 import { authClient } from '@/lib/auth-client';
 
 const loginSchema = z.object({
@@ -88,68 +88,73 @@ function LoginForm() {
   };
 
   return (
-    <section className="public-container section-spacing">
-      <div className="mx-auto max-w-xl">
-        <div className="mb-8 space-y-3 text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-primary">Welcome back</p>
-          <h1 className="text-3xl font-bold text-brand-deep sm:text-4xl">Log in to KrishiHaat</h1>
-          <p className="text-muted">Use your email and password, or continue with Google.</p>
-        </div>
+    <AuthShell
+      eyebrow="Welcome back"
+      title="Log in to KrishiHaat"
+      description="Access your orders, dashboard, and harvest pre-orders with your account."
+      footer={
+        <p className="text-sm text-muted">
+          New to KrishiHaat?{' '}
+          <Link href="/register" prefetch={false} className={buttonStyles({ variant: 'ghost', size: 'sm', className: 'px-1' })}>
+            Create an account
+          </Link>
+        </p>
+      }
+    >
+      <form className="space-y-5" onSubmit={onSubmit} noValidate>
+        <Field label="Email" error={errors.email?.message}>
+          <input
+            className={inputClass(errors.email?.message)}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...register('email')}
+          />
+        </Field>
 
-        <Card>
-          <CardBody className="p-6 sm:p-8">
-            <form className="space-y-5" onSubmit={onSubmit} noValidate>
-              <Field label="Email" error={errors.email?.message}>
-                <input className={inputClass(errors.email?.message)} type="email" autoComplete="email" {...register('email')} />
-              </Field>
+        <Field label="Password" error={errors.password?.message}>
+          <input
+            className={inputClass(errors.password?.message)}
+            type="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            {...register('password')}
+          />
+        </Field>
 
-              <Field label="Password" error={errors.password?.message}>
-                <input className={inputClass(errors.password?.message)} type="password" autoComplete="current-password" {...register('password')} />
-              </Field>
+        {serverError && (
+          <p className="rounded-control border border-danger/20 bg-danger/5 px-3 py-2.5 text-sm text-danger" role="alert">
+            {serverError}
+          </p>
+        )}
 
-              {serverError && (
-                <p className="rounded-control border border-danger/20 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">
-                  {serverError}
-                </p>
-              )}
+        <Button type="submit" className="w-full" disabled={isSubmitting || isGoogleLoading || isPending}>
+          {isSubmitting ? 'Logging in...' : 'Log in'}
+        </Button>
+      </form>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting || isGoogleLoading || isPending}>
-                {isSubmitting ? 'Logging in...' : 'Log in'}
-              </Button>
-            </form>
-
-            <div className="my-5 flex items-center gap-3">
-              <div className="h-px flex-1 bg-line" />
-              <span className="text-xs uppercase tracking-wider text-muted">or</span>
-              <div className="h-px flex-1 bg-line" />
-            </div>
-
-            <Button
-              type="button"
-              variant="secondary"
-              className="w-full"
-              onClick={handleGoogleLogin}
-              disabled={isSubmitting || isGoogleLoading || isPending}
-            >
-              {isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}
-            </Button>
-
-            <p className="mt-6 text-center text-sm text-muted">
-              New to KrishiHaat?{' '}
-              <Link href="/register" prefetch={false} className={buttonStyles({ variant: 'ghost', size: 'sm', className: 'px-1' })}>
-                Create an account
-              </Link>
-            </p>
-          </CardBody>
-        </Card>
+      <div className="my-6 flex items-center gap-3">
+        <div className="h-px flex-1 bg-line" />
+        <span className="text-xs font-medium uppercase tracking-[0.18em] text-muted">or</span>
+        <div className="h-px flex-1 bg-line" />
       </div>
-    </section>
+
+      <Button
+        type="button"
+        variant="secondary"
+        className="w-full"
+        onClick={handleGoogleLogin}
+        disabled={isSubmitting || isGoogleLoading || isPending}
+      >
+        {isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}
+      </Button>
+    </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<section className="public-container section-spacing"><div className="mx-auto max-w-xl rounded-card border border-line bg-surface p-8 text-muted">Loading...</div></section>}>
+    <Suspense fallback={<section className="public-container py-16"><div className="mx-auto max-w-lg rounded-2xl border border-line bg-surface p-8 text-sm text-muted">Loading...</div></section>}>
       <LoginForm />
     </Suspense>
   );
@@ -174,7 +179,7 @@ function Field({
 }
 
 function inputClass(hasError?: string): string {
-  return `w-full rounded-control border bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-primary/30 ${
-    hasError ? 'border-danger' : 'border-line'
+  return `w-full rounded-xl border bg-cream/40 px-3.5 py-3 text-sm text-ink placeholder:text-muted/60 transition focus:border-brand-primary/40 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand-primary/10 ${
+    hasError ? 'border-danger/70 bg-danger/[0.02]' : 'border-line'
   }`;
 }
