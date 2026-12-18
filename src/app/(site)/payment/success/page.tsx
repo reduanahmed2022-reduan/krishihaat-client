@@ -175,7 +175,7 @@ function Shell({ title, icon, children }: { title: string; icon: React.ReactNode
               <div className="mt-0.5 shrink-0">{icon}</div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold uppercase tracking-wider text-brand-primary">Payment result</p>
-                <h1 className="mt-2 text-2xl font-bold text-brand-deep sm:text-3xl">{title}</h1>
+                <h1 className="mt-2 font-display text-2xl font-semibold text-brand-deep sm:text-3xl">{title}</h1>
               </div>
             </div>
             <div className="mt-6">{children}</div>

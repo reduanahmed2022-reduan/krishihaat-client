@@ -123,15 +123,17 @@ export default function AiAssistantPage() {
   return (
     <div className="bg-cream">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-primary">Buyer tool</p>
-            <h1 className="mt-2 text-3xl font-bold text-brand-deep sm:text-4xl">Harvest Assistant</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-              Ask about open harvest batches by crop, district, harvest date, budget, or quantity. Recommendations come only from currently open batches available for pre-order.
-            </p>
+        <div className="mb-8 overflow-hidden rounded-[2rem] border border-line bg-section-green/40 px-6 py-7 sm:px-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-primary">Buyer tool</p>
+              <h1 className="mt-3 font-display text-3xl font-semibold text-brand-deep sm:text-4xl">Harvest Assistant</h1>
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
+                Ask about open harvest batches by crop, district, harvest date, budget, or quantity. Recommendations come only from currently open batches available for pre-order.
+              </p>
+            </div>
+            <Link href="/batches" prefetch={false} className={buttonStyles({ variant: 'secondary', className: 'self-start sm:self-auto' })}>Browse Harvest Batches</Link>
           </div>
-          <Link href="/batches" prefetch={false} className={buttonStyles({ variant: 'secondary' })}>Browse Harvest Batches</Link>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">

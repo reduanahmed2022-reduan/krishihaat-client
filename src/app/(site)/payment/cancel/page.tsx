@@ -21,7 +21,7 @@ function PaymentCancelContent() {
               <Ban className="mt-0.5 h-6 w-6 shrink-0 text-warning" aria-hidden="true" />
               <div>
                 <p className="text-sm font-semibold uppercase tracking-wider text-brand-primary">Payment result</p>
-                <h1 className="mt-2 text-2xl font-bold text-brand-deep sm:text-3xl">Payment cancelled</h1>
+                <h1 className="mt-2 font-display text-2xl font-semibold text-brand-deep sm:text-3xl">Payment cancelled</h1>
               </div>
             </div>
 

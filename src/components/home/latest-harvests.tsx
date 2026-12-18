@@ -48,12 +48,12 @@ export function LatestHarvests() {
     <section className="public-container section-spacing">
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl space-y-3">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-primary">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-primary">
             Fresh from the field
           </p>
-          <h2 className="text-3xl font-bold text-brand-deep sm:text-4xl">Open Harvest Batches</h2>
-          <p className="text-muted">
-            The six newest available harvests from verified farmer groups, ready for you to explore.
+          <h2 className="font-display text-3xl font-semibold text-brand-deep sm:text-4xl">Latest Harvests</h2>
+          <p className="text-base leading-relaxed text-muted">
+            Real open batches from verified farmer groups, ready for pre-order by kilogram.
           </p>
         </div>
         <Link
@@ -75,7 +75,7 @@ export function LatestHarvests() {
         <EmptyState
           icon={Sprout}
           title="No open harvests right now"
-          description="Farmers are preparing the next harvest. Browse again soon or explore all available batches."
+          description="New harvest batches will appear here when farmer groups list them. You can also browse the full harvest page."
           action={
             <Link href="/batches" prefetch={false} className={buttonStyles({})}>
               Browse Harvest Batches

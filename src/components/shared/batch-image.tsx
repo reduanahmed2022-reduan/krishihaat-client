@@ -27,6 +27,7 @@ interface BatchImageProps {
   className?: string;
   imageClassName?: string;
   priority?: boolean;
+  sizes?: string;
 }
 
 export function BatchImage({
@@ -35,6 +36,7 @@ export function BatchImage({
   className,
   imageClassName,
   priority = false,
+  sizes,
 }: BatchImageProps) {
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -53,6 +55,7 @@ export function BatchImage({
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
+        sizes={sizes}
         onError={() => setHasFailed(true)}
         className={cn('h-full w-full object-cover', imageClassName)}
       />

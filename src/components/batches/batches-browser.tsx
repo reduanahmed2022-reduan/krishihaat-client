@@ -185,11 +185,15 @@ export function BatchesBrowser() {
 
   return (
     <div className="public-container section-spacing">
-      <PageHeading
-        eyebrow="Harvest marketplace"
-        title="Harvest Batches"
-        description="Search real open batches from verified farmer groups. Every filter and sort runs on the server."
-      />
+      <div className="relative overflow-hidden rounded-[2rem] border border-line bg-section-green/40 px-6 py-8 sm:px-8 sm:py-10">
+        <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-harvest/10" aria-hidden="true" />
+        <div className="absolute -bottom-10 left-10 h-28 w-28 rounded-[2rem] bg-brand-fresh/10" aria-hidden="true" />
+        <PageHeading
+          eyebrow="Harvest marketplace"
+          title="Harvest Batches"
+          description="Browse real open batches from verified farmer groups. Search and filters run on the server so results stay accurate."
+        />
+      </div>
 
       <Card className="mt-8 p-5 sm:p-6">
         <form onSubmit={handleSearchSubmit} className="grid gap-5 md:grid-cols-12">
