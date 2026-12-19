@@ -3,7 +3,6 @@ import { Suspense } from 'react';
 
 import { BatchesBrowser } from '@/components/batches/batches-browser';
 import { BatchGridSkeleton } from '@/components/shared/batch-grid-skeleton';
-import { PageHeading } from '@/components/shared/page-heading';
 
 export const metadata: Metadata = {
   title: 'Harvest Batches',
@@ -15,11 +14,7 @@ export default function BatchesPage() {
     <Suspense
       fallback={
         <div className="public-container section-spacing">
-          <PageHeading
-            eyebrow="Harvest marketplace"
-            title="Harvest Batches"
-            description="Search real open batches from verified farmer groups. Every filter and sort runs on the server."
-          />
+          <div className="h-[420px] animate-pulse rounded-[2rem] border border-line bg-section-green/30" aria-hidden="true" />
           <div className="mt-8">
             <BatchGridSkeleton count={9} />
           </div>

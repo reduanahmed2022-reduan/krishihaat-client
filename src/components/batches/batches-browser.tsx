@@ -8,7 +8,6 @@ import { BatchCard } from '@/components/batches/batch-card';
 import { BatchGridSkeleton } from '@/components/shared/batch-grid-skeleton';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
-import { PageHeading } from '@/components/shared/page-heading';
 import { Pagination } from '@/components/shared/pagination';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -185,15 +184,46 @@ export function BatchesBrowser() {
 
   return (
     <div className="public-container section-spacing">
-      <div className="relative overflow-hidden rounded-[2rem] border border-line bg-section-green/40 px-6 py-8 sm:px-8 sm:py-10">
-        <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-harvest/10" aria-hidden="true" />
-        <div className="absolute -bottom-10 left-10 h-28 w-28 rounded-[2rem] bg-brand-fresh/10" aria-hidden="true" />
-        <PageHeading
-          eyebrow="Harvest marketplace"
-          title="Harvest Batches"
-          description="Browse real open batches from verified farmer groups. Search and filters run on the server so results stay accurate."
-        />
-      </div>
+      <section className="overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft" aria-labelledby="harvest-batches-heading">
+        <div className="grid items-stretch gap-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+          <div className="flex flex-col justify-center px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-primary">Harvest marketplace</p>
+            <h1 id="harvest-batches-heading" className="mt-4 font-display text-4xl font-bold tracking-tight text-brand-deep sm:text-5xl">
+              Harvest Batches
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+              Browse real open batches from verified farmer groups. Search and filters run on the server so results stay accurate.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5" aria-label="Marketplace highlights">
+              {['Verified farmer groups', 'Server-side search', 'Pre-order in kg'].map((chip) => (
+                <span key={chip} className="inline-flex items-center rounded-full border border-brand-primary/15 bg-section-green px-3 py-1.5 text-xs font-semibold text-brand-deep">
+                  {chip}
+                </span>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-muted">Use the search and filters below to find the right harvest batch.</p>
+          </div>
+
+          <div className="relative min-h-[260px] bg-section-green/40 sm:min-h-[340px] lg:min-h-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1600&q=80"
+              alt="Fresh vegetables and produce arranged in wooden crates at a farm market"
+              className="absolute inset-0 h-full w-full object-cover"
+              loading="eager"
+              decoding="async"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/20 via-transparent to-transparent lg:bg-gradient-to-r lg:from-surface/10 lg:via-transparent lg:to-transparent" aria-hidden="true" />
+            <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto">
+              <div className="inline-flex max-w-xs rounded-2xl border border-white/50 bg-surface/92 px-4 py-3 shadow-soft backdrop-blur-sm">
+                <p className="text-xs font-medium leading-relaxed text-ink">
+                  <span className="font-semibold text-brand-deep">Fresh produce, clearly listed.</span> Compare harvests by crop, district, and availability.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <Card className="mt-8 p-5 sm:p-6">
         <form onSubmit={handleSearchSubmit} className="grid gap-5 md:grid-cols-12">
