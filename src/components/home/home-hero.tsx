@@ -15,8 +15,7 @@ const trustPoints = [
   { icon: Bot, label: 'AI Harvest Assistant' },
 ] as const;
 
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1600&h=1200&q=80';
+const HERO_IMAGE = '/hero-rice-terraces.webp';
 
 export function HomeHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -91,7 +90,7 @@ export function HomeHero() {
               <div className="absolute -left-10 -top-10 z-10 h-32 w-32 rounded-full border border-white/30 bg-white/10 backdrop-blur-[2px]" aria-hidden="true" />
               <BatchImage
                 src={HERO_IMAGE}
-                alt="Green farm field rows under open sky in Bangladesh countryside"
+                alt="Terraced green rice fields at sunrise"
                 className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]"
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
