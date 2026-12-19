@@ -27,7 +27,7 @@ function XLogo() {
 export function SiteFooter() {
   return (
     <footer className="bg-[#E0F2FE] text-[#073B4C]">
-      <div className="public-container py-6 sm:py-8">
+      <div className="public-container py-[14px] sm:py-[22px]">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
             <BrandLogo />
