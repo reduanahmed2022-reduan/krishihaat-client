@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { AuthShell } from '@/components/auth/auth-shell';
+import { GoogleMark } from '@/components/auth/google-mark';
 import { useAuth } from '@/components/providers/auth-provider';
 import { Button, buttonStyles } from '@/components/ui/button';
 import { authClient } from '@/lib/auth-client';
@@ -51,6 +52,7 @@ export default function RegisterForm() {
   const { user, isPending } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const {
     register,
@@ -78,6 +80,23 @@ export default function RegisterForm() {
       router.replace('/');
     }
   }, [isPending, router, user]);
+
+  const handleGoogleSignUp = async () => {
+    setServerError(null);
+    setIsGoogleLoading(true);
+
+    const { error } = await authClient.signIn.social({
+      provider: 'google',
+      callbackURL: `${window.location.origin}/`,
+    });
+
+    if (error) {
+      const message = error.message ?? 'Google sign-up could not be started.';
+      setServerError(message);
+      toast.error(message);
+      setIsGoogleLoading(false);
+    }
+  };
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
@@ -208,10 +227,27 @@ export default function RegisterForm() {
           </p>
         )}
 
-        <Button type="submit" className="w-full" disabled={isSubmitting || isPending}>
+        <Button type="submit" className="w-full" disabled={isSubmitting || isGoogleLoading || isPending}>
           {isSubmitting ? 'Creating account...' : 'Create account'}
         </Button>
       </form>
+
+      <div className="my-4 flex items-center gap-3">
+        <div className="h-px flex-1 bg-line" />
+        <span className="text-xs font-medium uppercase tracking-[0.18em] text-muted">or</span>
+        <div className="h-px flex-1 bg-line" />
+      </div>
+
+      <Button
+        type="button"
+        variant="secondary"
+        className="w-full gap-3"
+        onClick={handleGoogleSignUp}
+        disabled={isSubmitting || isGoogleLoading || isPending}
+      >
+        <GoogleMark className="h-5 w-5 shrink-0" />
+        <span>{isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+      </Button>
     </AuthShell>
   );
 }
