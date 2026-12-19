@@ -39,11 +39,11 @@ export function HomeHero() {
               Farm-to-home marketplace
             </motion.p>
             <motion.h1
-              className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.06] tracking-tight text-brand-deep sm:text-5xl lg:text-[3.5rem] xl:text-6xl"
+              className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.04] tracking-tight text-brand-deep sm:text-5xl lg:text-[3.5rem] xl:text-6xl"
               {...entrance(0.05)}
             >
               From Farm Harvest
-              <span className="block text-brand-primary">to Your Home</span>
+              <span className="mt-1 block text-brand-primary">to Your Home</span>
             </motion.h1>
             <motion.p
               className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg"
@@ -65,7 +65,7 @@ export function HomeHero() {
               </Link>
             </motion.div>
             <motion.p
-              className="mt-6 text-sm leading-relaxed text-muted"
+              className="mt-6 max-w-md border-l-2 border-brand-primary/20 pl-4 text-sm leading-relaxed text-muted"
               {...entrance(0.2)}
             >
               Real harvest batches. Clear details. A calmer way to buy from the source.
@@ -84,8 +84,9 @@ export function HomeHero() {
           >
             <div className="absolute -right-6 -top-6 hidden h-28 w-28 rounded-full bg-harvest/15 lg:block" aria-hidden="true" />
             <div className="absolute -bottom-5 -left-5 hidden h-36 w-36 rounded-[2.5rem] bg-brand-fresh/10 lg:block" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft sm:rounded-[2.5rem]">
-              <div className="absolute inset-0 z-10 bg-gradient-to-t from-brand-deep/30 via-brand-deep/5 to-transparent" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-soft sm:rounded-[2.5rem]">
+              <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#073B4C]/45 via-[#073B4C]/10 to-transparent" aria-hidden="true" />
+              <div className="absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#073B4C]/15 to-transparent" aria-hidden="true" />
               <div className="absolute -left-10 -top-10 z-10 h-32 w-32 rounded-full border border-white/30 bg-white/10 backdrop-blur-[2px]" aria-hidden="true" />
               <BatchImage
                 src={HERO_IMAGE}
@@ -95,7 +96,7 @@ export function HomeHero() {
                 sizes="(max-width: 1024px) 100vw, 55vw"
               />
               <div className="absolute bottom-4 left-4 right-4 z-20 sm:bottom-6 sm:left-6 sm:right-auto">
-                <div className="max-w-xs rounded-2xl border border-white/30 bg-surface/92 p-4 shadow-soft backdrop-blur">
+                <div className="max-w-xs rounded-2xl border border-white/35 bg-surface/94 p-4 shadow-soft backdrop-blur">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-primary">Harvest note</p>
                   <p className="mt-2 text-sm leading-relaxed text-ink">
                     Each listing shows the farm group, district, harvest date, and available kilograms before you order.
