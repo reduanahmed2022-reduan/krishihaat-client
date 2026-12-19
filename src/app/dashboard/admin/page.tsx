@@ -87,32 +87,66 @@ export default function AdminOverviewPage() {
 
       <Card className="mt-6">
         <CardBody className="p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-brand-deep">Revenue by crop category</h2>
-          <p className="mt-1 text-sm text-muted">Calculated from VALID payments joined to their batches. Failed or cancelled payments are excluded.</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-brand-deep">Revenue by crop category</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
+                Calculated from VALID payments joined to batches and crops. Failed or cancelled payments are excluded.
+              </p>
+            </div>
+            {stats ? (
+              <div className="rounded-control border border-line bg-section-green px-3 py-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Total valid revenue</p>
+                <p className="mt-1 text-sm font-semibold text-brand-deep">{formatBdt(stats.totalRevenueBdt)}</p>
+              </div>
+            ) : null}
+          </div>
+
           <div className="mt-5">
             {loading ? (
-              <div className="h-72 animate-pulse rounded-control bg-cream" />
+              <div className="h-80 animate-pulse rounded-control bg-[#F3F8F9]" />
             ) : !stats || stats.revenueByCategory.length === 0 ? (
-              <div className="flex h-72 items-center justify-center rounded-control border border-dashed border-line bg-cream/60 px-4 text-center">
+              <div className="flex h-80 items-center justify-center rounded-control border border-dashed border-line bg-[#F7FBFC] px-4 text-center">
                 <div>
                   <p className="text-sm font-medium text-brand-deep">No revenue data yet</p>
                   <p className="mt-1 text-sm text-muted">When VALID payments exist, category revenue will appear here.</p>
                 </div>
               </div>
             ) : (
-              <div className="h-72 w-full min-w-0 overflow-hidden">
+              <div className="h-80 w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats.revenueByCategory} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e7e1d3" />
-                    <XAxis dataKey="category" tick={{ fontSize: 12 }} interval={0} />
-                    <YAxis tick={{ fontSize: 12 }} width={64} />
-                    <Tooltip formatter={(value) => formatBdt(Number(value ?? 0))} />
-                    <Bar dataKey="revenue" name="Revenue" fill="#35563a" radius={[6, 6, 0, 0]} />
+                  <BarChart data={stats.revenueByCategory} margin={{ top: 10, right: 12, left: 4, bottom: 8 }} barCategoryGap="20%">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#D4E8EC" vertical={false} />
+                    <XAxis
+                      dataKey="category"
+                      tick={{ fontSize: 12, fill: '#5F747A' }}
+                      axisLine={{ stroke: '#D4E8EC' }}
+                      tickLine={false}
+                      interval={0}
+                      angle={-18}
+                      textAnchor="end"
+                      height={56}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 12, fill: '#5F747A' }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={72}
+                      tickFormatter={(value) => formatBdt(Number(value))}
+                    />
+                    <Tooltip
+                      cursor={{ fill: '#EAF8FA' }}
+                      formatter={(value) => [formatBdt(Number(value ?? 0)), 'Revenue (BDT)']}
+                      labelStyle={{ color: '#16343D', fontWeight: 600 }}
+                      contentStyle={{ borderRadius: '12px', border: '1px solid #D4E8EC', boxShadow: '0 8px 24px rgba(7,59,76,0.08)' }}
+                    />
+                    <Bar dataKey="revenue" name="Revenue (BDT)" fill="#073B4C" radius={[8, 8, 0, 0]} maxBarSize={56} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
           </div>
+          <p className="mt-4 text-xs text-muted">Values are shown in BDT and reflect valid completed payments only.</p>
         </CardBody>
       </Card>
     </DashboardShell>
