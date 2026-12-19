@@ -29,17 +29,17 @@ export function HomeHero() {
 
   return (
     <section className="overflow-hidden bg-cream">
-      <div className="public-container pb-10 pt-10 sm:pb-14 sm:pt-14 lg:pb-16 lg:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
-          <div>
+      <div className="public-container pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+          <div className="max-w-2xl">
             <motion.p
-              className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-primary"
+              className="inline-flex items-center rounded-full border border-brand-primary/15 bg-surface/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-primary"
               {...entrance(0)}
             >
               Farm-to-home marketplace
             </motion.p>
             <motion.h1
-              className="mt-5 max-w-xl font-display text-4xl font-semibold leading-[1.08] tracking-tight text-brand-deep sm:text-5xl lg:text-6xl"
+              className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.06] tracking-tight text-brand-deep sm:text-5xl lg:text-[3.5rem] xl:text-6xl"
               {...entrance(0.05)}
             >
               From Farm Harvest
@@ -52,7 +52,7 @@ export function HomeHero() {
               KrishiHaat connects you with verified farmer groups across Bangladesh. See the farm,
               district, harvest date, and price before you place a pre-order by kilogram.
             </motion.p>
-            <motion.div className="mt-8 flex flex-wrap gap-3" {...entrance(0.15)}>
+            <motion.div className="mt-8 flex flex-wrap items-center gap-3" {...entrance(0.15)}>
               <Link href="/batches" prefetch={false} className={buttonStyles({ size: 'lg' })}>
                 Browse Harvest Batches
               </Link>
@@ -85,12 +85,12 @@ export function HomeHero() {
             <div className="absolute -right-6 -top-6 hidden h-28 w-28 rounded-full bg-harvest/15 lg:block" aria-hidden="true" />
             <div className="absolute -bottom-5 -left-5 hidden h-36 w-36 rounded-[2.5rem] bg-brand-fresh/10 lg:block" aria-hidden="true" />
             <div className="relative overflow-hidden rounded-[2rem] border border-line bg-surface shadow-soft sm:rounded-[2.5rem]">
-              <div className="absolute inset-0 z-10 bg-gradient-to-t from-brand-deep/25 via-transparent to-transparent" aria-hidden="true" />
+              <div className="absolute inset-0 z-10 bg-gradient-to-t from-brand-deep/30 via-brand-deep/5 to-transparent" aria-hidden="true" />
               <div className="absolute -left-10 -top-10 z-10 h-32 w-32 rounded-full border border-white/30 bg-white/10 backdrop-blur-[2px]" aria-hidden="true" />
               <BatchImage
                 src={HERO_IMAGE}
                 alt="Fresh farm produce and green field harvest banner"
-                className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]"
+                className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[5/4]"
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
               />
