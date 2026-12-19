@@ -204,21 +204,23 @@ export function BatchesBrowser() {
             <p className="mt-6 text-sm text-muted">Use the search and filters below to find the right harvest batch.</p>
           </div>
 
-          <div className="relative min-h-[260px] bg-section-green/40 sm:min-h-[340px] lg:min-h-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1600&q=80"
-              alt="Fresh vegetables and produce arranged in wooden crates at a farm market"
-              className="absolute inset-0 h-full w-full object-cover"
-              loading="eager"
-              decoding="async"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/20 via-transparent to-transparent lg:bg-gradient-to-r lg:from-surface/10 lg:via-transparent lg:to-transparent" aria-hidden="true" />
-            <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto">
-              <div className="inline-flex max-w-xs rounded-2xl border border-white/50 bg-surface/92 px-4 py-3 shadow-soft backdrop-blur-sm">
-                <p className="text-xs font-medium leading-relaxed text-ink">
-                  <span className="font-semibold text-brand-deep">Fresh produce, clearly listed.</span> Compare harvests by crop, district, and availability.
-                </p>
+          <div className="relative min-h-[280px] bg-[#EEF7F8] p-3 sm:min-h-[360px] sm:p-4 lg:min-h-full">
+            <div className="relative h-full min-h-[256px] overflow-hidden rounded-[1.5rem] border border-line/70 shadow-soft sm:min-h-[328px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1600&q=80"
+                alt="Fresh vegetables and produce arranged in wooden crates at a farm market"
+                className="absolute inset-0 h-full w-full object-cover object-center"
+                loading="eager"
+                decoding="async"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#073B4C]/28 via-transparent to-transparent" aria-hidden="true" />
+              <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-[20rem]">
+                <div className="rounded-2xl border border-white/15 bg-[rgba(7,59,76,0.82)] px-4 py-3.5 shadow-[0_10px_28px_rgba(7,59,76,0.22)]">
+                  <p className="font-sans text-sm font-medium leading-relaxed text-[#FAF8F3]">
+                    Fresh produce, clearly listed. Compare harvests by crop, district, and availability.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
