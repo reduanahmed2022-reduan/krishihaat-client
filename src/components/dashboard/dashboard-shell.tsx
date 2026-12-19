@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { BrandLogo } from '@/components/layout/brand-logo';
+import { BrandLogo, LogoMark } from '@/components/layout/brand-logo';
 import { useAuth } from '@/components/providers/auth-provider';
 import { UserAvatar } from '@/components/shared/user-avatar';
 import { buttonStyles } from '@/components/ui/button';
@@ -158,7 +158,7 @@ export function DashboardShell({
         <div className="flex min-h-screen items-center justify-center px-4">
           <div className="w-full max-w-md rounded-card border border-line bg-surface p-8 text-center shadow-soft">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-warning">Session check failed</p>
-            <h2 className="mt-2 text-xl font-bold text-brand-deep">We could not restore your session</h2>
+            <h2 className="mt-2 font-display text-xl font-semibold text-brand-deep">We could not restore your session</h2>
             <p className="mt-2 text-sm text-muted">Please try again or log in to continue.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button type="button" className={buttonStyles({ size: 'sm' })} onClick={() => { void refetch(); }}>
@@ -188,7 +188,7 @@ export function DashboardShell({
   const allowed = allowRoles.includes(user.role);
 
   return (
-    <div className="min-h-screen bg-[#f7f4ea]">
+    <div className="min-h-screen bg-cream">
       <div className="flex min-h-screen">
         {mobileOpen ? (
           <button
@@ -201,16 +201,16 @@ export function DashboardShell({
 
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-50 w-72 border-r border-white/10 bg-brand-deep text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0',
+            'fixed inset-y-0 left-0 z-50 w-72 border-r border-[#BFEAF2] bg-[#E0F7FA] text-[#073B4C] transition-transform lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >
           <div className="flex h-full max-h-screen flex-col">
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
-              <BrandLogo inverted />
+            <div className="flex items-center justify-between gap-3 border-b border-[#BFEAF2] px-5 py-5">
+              <BrandLogo />
               <button
                 type="button"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-white/15 text-white lg:hidden"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-[#BFEAF2] text-[#073B4C] lg:hidden"
                 aria-label="Close menu"
                 onClick={() => setMobileOpen(false)}
               >
@@ -218,13 +218,13 @@ export function DashboardShell({
               </button>
             </div>
 
-            <div className="border-b border-white/10 px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/55">Dashboard</p>
+            <div className="border-b border-[#BFEAF2] px-5 py-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#073B4C]/70">Dashboard</p>
               <div className="mt-3 flex items-center gap-3">
-                <UserAvatar src={user.image} name={user.name} className="h-10 w-10 shrink-0 ring-1 ring-white/15" />
+                <UserAvatar src={user.image} name={user.name} className="h-10 w-10 shrink-0 ring-1 ring-[#BFEAF2]" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{user.name}</p>
-                  <p className="truncate text-xs text-white/65">{roleLabel(user.role)} account</p>
+                  <p className="truncate text-sm font-medium text-[#073B4C]">{user.name}</p>
+                  <p className="truncate text-xs text-[#073B4C]/75">{roleLabel(user.role)} account</p>
                 </div>
               </div>
             </div>
@@ -241,7 +241,7 @@ export function DashboardShell({
                       prefetch={false}
                       className={cn(
                         'flex items-center gap-3 rounded-control px-3 py-3 text-sm font-medium transition-colors',
-                        active ? 'bg-white/12 text-white' : 'text-white/75 hover:bg-white/8 hover:text-white',
+                        active ? 'bg-[#06B6D4] text-white' : 'text-[#073B4C] hover:bg-[#BFF3FB] hover:text-[#073B4C]',
                       )}
                       aria-current={active ? 'page' : undefined}
                     >
@@ -253,12 +253,12 @@ export function DashboardShell({
               </div>
             </nav>
 
-            <div className="mt-auto border-t border-white/10 p-4">
+            <div className="mt-auto border-t border-[#BFEAF2] p-4">
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="flex w-full items-center gap-3 rounded-control px-3 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/8 hover:text-white disabled:opacity-60"
+                className="flex w-full items-center gap-3 rounded-control border border-[#BFEAF2] bg-white px-3 py-3 text-sm font-semibold text-[#073B4C] transition-colors hover:bg-[#BFF3FB] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{loggingOut ? 'Logging out...' : 'Logout'}</span>
@@ -268,8 +268,8 @@ export function DashboardShell({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
-            <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+            <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -279,9 +279,11 @@ export function DashboardShell({
                 >
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
+                <Link href="/" prefetch={false} className="hidden shrink-0 items-center justify-center sm:inline-flex" aria-label="KrishiHaat home">
+                  <LogoMark className="h-16 w-auto sm:h-20" />
+                </Link>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-primary">KrishiHaat</p>
-                  <h1 className="text-xl font-bold text-brand-deep sm:text-2xl">{title}</h1>
+                  <h1 className="font-display text-xl font-semibold text-brand-deep sm:text-2xl">{title}</h1>
                 </div>
               </div>
 
@@ -300,7 +302,7 @@ export function DashboardShell({
             </div>
           </header>
 
-          <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <main className="bg-[#F7FBFC] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {allowed ? (
               children
             ) : (
