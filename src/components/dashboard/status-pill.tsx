@@ -1,4 +1,4 @@
-﻿export function labelOrderStatus(status: string): string {
+export function labelOrderStatus(status: string): string {
   const map: Record<string, string> = {
     pending: 'Pending',
     confirmed: 'Confirmed',
@@ -35,10 +35,10 @@ export function paymentTone(status: string): 'green' | 'amber' | 'red' | 'gray' 
 
 export function StatusPill({ label, tone }: { label: string; tone: 'green' | 'amber' | 'red' | 'gray' }) {
   const styles = {
-    green: 'bg-brand-primary/10 text-brand-deep border-brand-primary/20',
-    amber: 'bg-amber-50 text-amber-800 border-amber-200',
-    red: 'bg-danger/10 text-danger border-danger/20',
-    gray: 'bg-cream text-muted border-line',
+    green: 'bg-[#ECF8F1] text-[#1F7A4A] border-[#CFE8D9]',
+    amber: 'bg-[#FFF8E8] text-[#9A6700] border-[#F2DEA8]',
+    red: 'bg-[#FDECEC] text-[#B44646] border-[#F2CACA]',
+    gray: 'bg-[#F6F8F9] text-muted border-line',
   }[tone];
 
   return <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${styles}`}>{label}</span>;

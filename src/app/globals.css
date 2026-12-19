@@ -4,19 +4,19 @@
 
 @layer base {
   :root {
-    --color-brand-deep: #143d2a;
-    --color-brand-primary: #1f5a3a;
-    --color-brand-fresh: #5f8f68;
+    --color-brand-deep: #073b4c;
+    --color-brand-primary: #073b4c;
+    --color-brand-fresh: #2f93a3;
     --color-harvest: #c89a3a;
-    --color-cream: #faf8f3;
-    --color-section: #f3f5ef;
+    --color-cream: #f7fbfc;
+    --color-section: #e0f7fa;
     --color-surface: #ffffff;
-    --color-ink: #1f2a22;
-    --color-muted: #5e6a61;
-    --color-line: #e4e7df;
-    --color-danger: #c84b3a;
-    --color-warning: #c89a3a;
-    --color-info: #3f6f8f;
+    --color-ink: #16343d;
+    --color-muted: #5f747a;
+    --color-line: #d4e8ec;
+    --color-danger: #d9534f;
+    --color-warning: #d89b2b;
+    --color-info: #4f7f96;
   }
 
   html {
@@ -38,7 +38,7 @@
   }
 
   ::selection {
-    @apply bg-brand-fresh/20 text-brand-deep;
+    @apply bg-section-green text-brand-deep;
   }
 }
 

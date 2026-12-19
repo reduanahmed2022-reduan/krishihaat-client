@@ -12,11 +12,11 @@ export interface ButtonStyleOptions {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-deep text-white hover:bg-brand-primary',
-  secondary: 'border border-brand-primary bg-white text-brand-deep hover:bg-section-green',
-  accent: 'bg-harvest text-white hover:bg-warning',
-  danger: 'bg-danger text-white hover:bg-red-700',
-  ghost: 'text-brand-deep hover:bg-section-green',
+  primary: 'border border-[#67E8F9] bg-[#E0F7FA] text-brand-deep hover:bg-[#BFF3FB]',
+  secondary: 'border border-[#BFEAF0] bg-white text-brand-deep hover:bg-[#F2FCFD]',
+  accent: 'border border-[#D9B96A] bg-[#FFF8E8] text-[#7A5A16] hover:bg-[#FBEFCD]',
+  danger: 'border border-[#F2CACA] bg-[#FDECEC] text-[#A63A3A] hover:bg-[#FADDDD]',
+  ghost: 'text-brand-deep hover:bg-[#EAF8FA]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -31,7 +31,7 @@ export function buttonStyles({
   className,
 }: ButtonStyleOptions = {}): string {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-cream disabled:cursor-not-allowed disabled:opacity-60',
+    'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/25 focus-visible:ring-offset-2 focus-visible:ring-offset-cream disabled:cursor-not-allowed disabled:border-[#D8DEE0] disabled:bg-[#F1F4F5] disabled:text-[#7A868A] disabled:hover:bg-[#F1F4F5]',
     variantStyles[variant],
     sizeStyles[size],
     className,
