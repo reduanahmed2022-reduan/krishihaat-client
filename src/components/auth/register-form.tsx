@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -49,6 +50,7 @@ export default function RegisterForm() {
   const router = useRouter();
   const { user, isPending } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -135,7 +137,24 @@ export default function RegisterForm() {
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label="Password" error={errors.password?.message} hint="At least 8 characters.">
-            <input className={inputClass(errors.password?.message)} type="password" autoComplete="new-password" placeholder="Create a password" {...register('password')} />
+            <div className="relative">
+              <input
+                className={`${inputClass(errors.password?.message)} pr-11`}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder="Create a password"
+                {...register('password')}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/30"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              </button>
+            </div>
           </Field>
           <Field label="Phone" error={errors.phone?.message}>
             <input className={inputClass(errors.phone?.message)} autoComplete="tel" placeholder="01XXXXXXXXX" {...register('phone')} />
