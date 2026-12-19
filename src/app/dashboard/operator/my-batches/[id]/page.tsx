@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { StatusPill, labelOrderStatus, labelPaymentStatus, orderTone, paymentTone } from '@/components/dashboard/status-pill';
@@ -26,6 +26,7 @@ function BatchOrdersContent() {
   const id = params?.id;
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [retry, setRetry] = useState(0);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -52,6 +53,11 @@ function BatchOrdersContent() {
   }
 
   const { batch, summary, orders } = state.data;
+  const filtered = orders.filter((o) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return [o.buyerName,o.buyerPhone,o.deliveryDistrict,o.deliveryAddress,o.status,o.paymentStatus,batch.title].some((v)=>String(v||'').toLowerCase().includes(q));
+  });
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -69,8 +75,19 @@ function BatchOrdersContent() {
         <SummaryCard label="Revenue" value={formatBdt(summary.revenueBdt)} />
       </div>
 
-      {orders.length === 0 ? (
-        <Card><CardBody className="p-8 text-center"><h3 className="text-lg font-semibold text-brand-deep">No orders for this batch yet</h3><p className="mt-2 text-sm text-muted">Buyer orders will appear here after checkout.</p></CardBody></Card>
+      <Card>
+        <CardBody className="p-4 sm:p-5">
+          <label htmlFor="batch-orders-search" className="text-sm font-medium text-ink">Search orders</label>
+          <p className="mt-1 text-xs text-muted">Search by buyer name, phone, district, order status, or payment status.</p>
+          <div className="mt-2 flex gap-2">
+            <input id="batch-orders-search" type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search batch orders..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+            {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+          </div>
+        </CardBody>
+      </Card>
+
+      {filtered.length === 0 ? (
+        <Card><CardBody className="p-8 text-center"><h3 className="text-lg font-semibold text-brand-deep">{search.trim() ? 'No orders match your search' : 'No orders for this batch yet'}</h3><p className="mt-2 text-sm text-muted">{search.trim() ? 'Try a different search term or clear the search.' : 'Buyer orders will appear here after checkout.'}</p>{search.trim() ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', className:'mt-4'})}>Clear search</button> : null}</CardBody></Card>
       ) : (
         <Card>
           <CardBody className="p-0">
@@ -78,7 +95,7 @@ function BatchOrdersContent() {
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-cream text-xs uppercase tracking-wide text-muted"><tr><th className="px-5 py-3 font-semibold">Buyer</th><th className="px-5 py-3 font-semibold">Phone</th><th className="px-5 py-3 font-semibold">Delivery</th><th className="px-5 py-3 font-semibold">Kg</th><th className="px-5 py-3 font-semibold">Amount</th><th className="px-5 py-3 font-semibold">Order status</th><th className="px-5 py-3 font-semibold">Payment</th></tr></thead>
                 <tbody className="divide-y divide-line">
-                  {orders.map((o) => (
+                  {filtered.map((o) => (
                     <tr key={o.id} className="align-top">
                       <td className="px-5 py-4 font-medium text-ink">{o.buyerName}</td>
                       <td className="px-5 py-4 text-muted">{o.buyerPhone}</td>
@@ -93,7 +110,7 @@ function BatchOrdersContent() {
               </table>
             </div>
             <div className="divide-y divide-line lg:hidden">
-              {orders.map((o) => (
+              {filtered.map((o) => (
                 <div key={o.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-3"><div><p className="font-medium text-ink">{o.buyerName}</p><p className="text-sm text-muted">{o.buyerPhone}</p></div><div className="flex flex-wrap gap-2 justify-end"><StatusPill label={labelOrderStatus(o.status)} tone={orderTone(o.status)} /><StatusPill label={labelPaymentStatus(o.paymentStatus)} tone={paymentTone(o.paymentStatus)} /></div></div>
                   <dl className="grid grid-cols-2 gap-2 text-sm"><div><dt className="text-xs text-muted">District</dt><dd className="text-ink">{o.deliveryDistrict}</dd></div><div><dt className="text-xs text-muted">Kg / Amount</dt><dd className="text-ink">{formatKg(o.quantityKg)} · {formatBdt(o.totalAmount)}</dd></div><div className="col-span-2"><dt className="text-xs text-muted">Address</dt><dd className="text-ink break-words">{o.deliveryAddress}</dd></div></dl>

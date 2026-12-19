@@ -1,12 +1,12 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { UserAvatar } from '@/components/shared/user-avatar';
-import { Button } from '@/components/ui/button';
+import { Button, buttonStyles } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { authApiFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
@@ -42,6 +42,7 @@ function UsersContent() {
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<AdminUser | null>(null);
   const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -76,15 +77,28 @@ function UsersContent() {
     } finally { setSaving(false); }
   };
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter((u) => [u.name,u.email,u.role,u.district,u.farmName,u.role==='operator' ? (u.isVerified ? 'verified' : 'pending') : ''].some((v) => String(v||'').toLowerCase().includes(q)));
+  }, [search, users]);
+
   return (
     <DashboardShell title="Manage users" allowRoles={['admin']}>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-5 grid gap-4 lg:grid-cols-[1fr_220px] lg:items-end">
         <div>
           <p className="text-sm text-muted">Review accounts and verify operator access. Roles cannot be changed here.</p>
+          <label className="mt-3 block">
+            <span className="mb-1.5 block text-sm font-medium text-ink">Search users</span>
+            <div className="flex gap-2">
+              <input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search name, email, role, district..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+              {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+            </div>
+          </label>
         </div>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">Filter by role</span>
-          <select value={roleFilter} onChange={(e) => setRole(e.target.value as '' | Role)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink sm:w-52">
+          <select value={roleFilter} onChange={(e) => setRole(e.target.value as '' | Role)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink">
             {ROLE_OPTIONS.map((o) => <option key={o.label} value={o.value}>{o.label}</option>)}
           </select>
         </label>
@@ -98,11 +112,14 @@ function UsersContent() {
         <CardBody className="p-0">
           {loading ? (
             <div className="space-y-3 p-5">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-control bg-cream" />)}</div>
-          ) : users.length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="p-8 text-center">
-              <p className="text-base font-semibold text-brand-deep">{roleFilter ? 'No users match this filter' : 'No users found'}</p>
-              <p className="mt-2 text-sm text-muted">{roleFilter ? `There are no ${roleFilter} accounts to show.` : 'User accounts will appear here.'}</p>
-              {roleFilter ? <Button variant="secondary" className="mt-4" onClick={() => setRole('')}>Clear filter</Button> : null}
+              <p className="text-base font-semibold text-brand-deep">{search.trim() || roleFilter ? 'No users match your search or filter' : 'No users found'}</p>
+              <p className="mt-2 text-sm text-muted">Try a different search term or clear filters.</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {search.trim() ? <Button variant="secondary" onClick={() => setSearch('')}>Clear search</Button> : null}
+                {roleFilter ? <Button variant="secondary" onClick={() => setRole('')}>Clear filter</Button> : null}
+              </div>
             </div>
           ) : (
             <>
@@ -112,7 +129,7 @@ function UsersContent() {
                     <th className="px-4 py-3 font-medium">User</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">District</th><th className="px-4 py-3 font-medium">Joined</th><th className="px-4 py-3 font-medium">Farm</th><th className="px-4 py-3 font-medium">Verification</th><th className="px-4 py-3 font-medium">Action</th>
                   </tr></thead>
                   <tbody>
-                    {users.map((u) => (
+                    {filtered.map((u) => (
                       <tr key={u.id} className="border-t border-line align-middle">
                         <td className="px-4 py-3"><div className="flex items-center gap-3"><UserAvatar src={u.image} name={u.name} className="h-10 w-10" textClassName="text-xs" /><div className="min-w-0"><p className="truncate font-medium text-ink">{u.name || 'Unnamed user'}</p><p className="truncate text-xs text-muted">{u.email}</p></div></div></td>
                         <td className="px-4 py-3">{roleBadge(u.role)}</td>
@@ -127,7 +144,7 @@ function UsersContent() {
                 </table>
               </div>
               <div className="space-y-3 p-4 lg:hidden">
-                {users.map((u) => (
+                {filtered.map((u) => (
                   <div key={u.id} className="rounded-control border border-line p-4">
                     <div className="flex items-start gap-3">
                       <UserAvatar src={u.image} name={u.name} className="h-10 w-10" textClassName="text-xs" />

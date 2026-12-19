@@ -1,11 +1,11 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
-import { Button } from '@/components/ui/button';
+import { Button, buttonStyles } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { authApiFetch } from '@/lib/api';
 import { formatBdt, formatDate, formatKg } from '@/lib/format';
@@ -39,6 +39,7 @@ function BatchesContent() {
   const [rows, setRows] = useState<AdminBatch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -57,12 +58,27 @@ function BatchesContent() {
     router.replace(q ? `${pathname}?${q}` : pathname);
   };
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((b) => [b.title,b.cropName,b.category,b.district,b.operatorName,b.operatorEmail,b.farmName,b.status].some((v) => String(v||'').toLowerCase().includes(q)));
+  }, [rows, search]);
+
   return (
     <DashboardShell title="All batches" allowRoles={['admin']}>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <p className="text-sm text-muted">Read-only view of all harvest batches across operators.</p>
+      <div className="mb-5 grid gap-4 lg:grid-cols-[1fr_220px] lg:items-end">
+        <div>
+          <p className="text-sm text-muted">Read-only view of all harvest batches across operators.</p>
+          <label className="mt-3 block">
+            <span className="mb-1.5 block text-sm font-medium text-ink">Search batches</span>
+            <div className="flex gap-2">
+              <input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search title, crop, operator, district..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+              {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+            </div>
+          </label>
+        </div>
         <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink">Filter by status</span>
-          <select value={statusFilter} onChange={(e) => setStatus(e.target.value as '' | Status)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink sm:w-52">
+          <select value={statusFilter} onChange={(e) => setStatus(e.target.value as '' | Status)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink">
             {STATUS_OPTIONS.map((o) => <option key={o.label} value={o.value}>{o.label}</option>)}
           </select>
         </label>
@@ -72,7 +88,7 @@ function BatchesContent() {
 
       <Card><CardBody className="p-0">
         {loading ? <div className="space-y-3 p-5">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-control bg-cream" />)}</div>
-        : rows.length === 0 ? <div className="p-8 text-center"><p className="text-base font-semibold text-brand-deep">{statusFilter ? 'No batches match this filter' : 'No batches found'}</p><p className="mt-2 text-sm text-muted">{statusFilter ? `There are no ${statusFilter} batches.` : 'Batches created by operators will appear here.'}</p>{statusFilter ? <Button variant="secondary" className="mt-4" onClick={() => setStatus('')}>Clear filter</Button> : null}</div>
+        : filtered.length === 0 ? <div className="p-8 text-center"><p className="text-base font-semibold text-brand-deep">{search.trim() || statusFilter ? 'No batches match your search or filter' : 'No batches found'}</p><p className="mt-2 text-sm text-muted">Try a different search term or clear filters.</p><div className="mt-4 flex flex-wrap justify-center gap-2">{search.trim() ? <Button variant="secondary" onClick={() => setSearch('')}>Clear search</Button> : null}{statusFilter ? <Button variant="secondary" onClick={() => setStatus('')}>Clear filter</Button> : null}</div></div>
         : (<>
           <div className="hidden overflow-x-auto xl:block">
             <table className="min-w-full text-left text-sm">
@@ -80,7 +96,7 @@ function BatchesContent() {
                 <th className="px-4 py-3 font-medium">Batch</th><th className="px-4 py-3 font-medium">Operator</th><th className="px-4 py-3 font-medium">Crop</th><th className="px-4 py-3 font-medium">Harvest</th><th className="px-4 py-3 font-medium">Sold / Total</th><th className="px-4 py-3 font-medium">Price/kg</th><th className="px-4 py-3 font-medium">Status</th>
               </tr></thead>
               <tbody>
-                {rows.map((b) => (
+                {filtered.map((b) => (
                   <tr key={b.id} className="border-t border-line align-middle">
                     <td className="px-4 py-3"><div className="flex items-center gap-3"><BatchImage src={b.image} alt={b.title} /><div className="min-w-0"><p className="font-medium text-ink">{b.title}</p><p className="text-xs text-muted">{b.district}</p></div></div></td>
                     <td className="px-4 py-3"><p className="text-ink">{b.operatorName || '—'}</p><p className="text-xs text-muted">{b.farmName || b.operatorEmail}</p></td>
@@ -95,7 +111,7 @@ function BatchesContent() {
             </table>
           </div>
           <div className="space-y-3 p-4 xl:hidden">
-            {rows.map((b) => (
+            {filtered.map((b) => (
               <div key={b.id} className="rounded-control border border-line p-4">
                 <div className="flex items-start gap-3">
                   <BatchImage src={b.image} alt={b.title} />

@@ -42,6 +42,7 @@ function MyBatchesContent() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<{ type: 'delete'|'dispatch'|'deliver'|'cancel'; batch: Batch } | null>(null);
   const [editing, setEditing] = useState<Batch | null>(null);
+  const [search, setSearch] = useState('');
 
   const load = async (signal?: AbortSignal) => {
     const [batches, cropList] = await Promise.all([
@@ -89,14 +90,35 @@ function MyBatchesContent() {
     }
   }
 
+  const filtered = useMemo(() => {
+    if (state.status !== 'ready') return [];
+    const q = search.trim().toLowerCase();
+    if (!q) return state.batches;
+    return state.batches.filter((b) => [b.title,b.cropName,b.category,b.district,b.status].some((v) => String(v).toLowerCase().includes(q)));
+  }, [search, state]);
+
   return (
     <div className="space-y-5">
+      <Card>
+        <CardBody className="p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="w-full">
+              <label htmlFor="my-batches-search" className="text-sm font-medium text-ink">Search batches</label>
+              <p className="mt-1 text-xs text-muted">Search by title, crop, category, district, or status.</p>
+              <div className="mt-2 flex gap-2">
+                <input id="my-batches-search" type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search my batches..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+                {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
       {state.status === 'loading' ? (
         <div className="space-y-3" aria-hidden="true">{[0,1,2].map((i)=><div key={i} className="h-28 animate-pulse rounded-card border border-line bg-surface" />)}</div>
       ) : state.status === 'error' ? (
         <Card><CardBody className="p-6"><h2 className="text-lg font-semibold text-brand-deep">Could not load batches</h2><p className="mt-2 text-sm text-muted">{state.message}</p><button type="button" onClick={()=>setRetry(n=>n+1)} className={buttonStyles({className:'mt-4'})}>Try again</button></CardBody></Card>
-      ) : state.batches.length === 0 ? (
-        <Card><CardBody className="p-8 text-center"><h2 className="text-xl font-semibold text-brand-deep">No batches yet</h2><p className="mt-2 text-sm text-muted">Create a harvest batch to start receiving pre-orders.</p><Link href="/dashboard/operator/add-batch" prefetch={false} className={buttonStyles({className:'mt-5'})}>Add batch</Link></CardBody></Card>
+      ) : filtered.length === 0 ? (
+        <Card><CardBody className="p-8 text-center"><h2 className="text-xl font-semibold text-brand-deep">{search.trim() ? 'No batches match your search' : 'No batches yet'}</h2><p className="mt-2 text-sm text-muted">{search.trim() ? 'Try a different search term or clear the search.' : 'Create a harvest batch to start receiving pre-orders.'}</p>{search.trim() ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', className:'mt-5'})}>Clear search</button> : <Link href="/dashboard/operator/add-batch" prefetch={false} className={buttonStyles({className:'mt-5'})}>Add batch</Link>}</CardBody></Card>
       ) : (
         <Card>
           <CardBody className="p-0">
@@ -104,7 +126,7 @@ function MyBatchesContent() {
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-cream text-xs uppercase tracking-wide text-muted"><tr><th className="px-5 py-3 font-semibold">Batch</th><th className="px-5 py-3 font-semibold">Crop</th><th className="px-5 py-3 font-semibold">Harvest</th><th className="px-5 py-3 font-semibold">Sold / total</th><th className="px-5 py-3 font-semibold">Price/kg</th><th className="px-5 py-3 font-semibold">Status</th><th className="px-5 py-3 font-semibold">Actions</th></tr></thead>
                 <tbody className="divide-y divide-line">
-                  {state.batches.map((b) => (
+                  {filtered.map((b) => (
                     <tr key={b.id} className="align-top">
                       <td className="px-5 py-4"><div className="flex items-center gap-3"><BatchImage src={b.image} alt={b.title} className="h-12 w-12 shrink-0 rounded-control" /><div><p className="font-medium text-ink">{b.title}</p><p className="text-xs text-muted">{b.district}</p></div></div></td>
                       <td className="px-5 py-4 text-muted">{b.cropName}</td>
@@ -119,7 +141,7 @@ function MyBatchesContent() {
               </table>
             </div>
             <div className="divide-y divide-line lg:hidden">
-              {state.batches.map((b) => (
+              {filtered.map((b) => (
                 <div key={b.id} className="p-4 space-y-3">
                   <div className="flex items-start gap-3">
                     <BatchImage src={b.image} alt={b.title} className="h-16 w-16 shrink-0 rounded-control" />

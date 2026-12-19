@@ -1,10 +1,10 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
-import { Button } from '@/components/ui/button';
+import { Button, buttonStyles } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { authClient } from '@/lib/auth-client';
 import { formatBdt, formatDateTime } from '@/lib/format';
@@ -41,6 +41,7 @@ function TransactionsContent() {
   const [totalValidRevenue, setTotalValidRevenue] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -60,15 +61,28 @@ function TransactionsContent() {
     router.replace(q ? `${pathname}?${q}` : pathname);
   };
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((p) => [p.tranId,p.buyerEmail,p.operatorEmail,p.cropName,p.batchTitle,p.status,p.cardType,String(p.amount)].some((v) => String(v||'').toLowerCase().includes(q)));
+  }, [rows, search]);
+
   return (
     <DashboardShell title="Transactions" allowRoles={['admin']}>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-5 grid gap-4 lg:grid-cols-[1fr_220px] lg:items-end">
         <div>
           <p className="text-sm text-muted">Payment records for all orders.</p>
           <p className="mt-2 text-sm font-medium text-brand-deep">Total valid revenue (server): <span className="text-base font-bold">{formatBdt(totalValidRevenue)}</span></p>
+          <label className="mt-3 block">
+            <span className="mb-1.5 block text-sm font-medium text-ink">Search transactions</span>
+            <div className="flex gap-2">
+              <input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search transaction, buyer, operator, batch..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+              {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+            </div>
+          </label>
         </div>
         <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink">Filter by status</span>
-          <select value={statusFilter} onChange={(e) => setStatus(e.target.value as '' | Status)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink sm:w-52">
+          <select value={statusFilter} onChange={(e) => setStatus(e.target.value as '' | Status)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink">
             {STATUS_OPTIONS.map((o) => <option key={o.label} value={o.value}>{o.label}</option>)}
           </select>
         </label>
@@ -78,7 +92,7 @@ function TransactionsContent() {
 
       <Card><CardBody className="p-0">
         {loading ? <div className="space-y-3 p-5">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-control bg-cream" />)}</div>
-        : rows.length === 0 ? <div className="p-8 text-center"><p className="text-base font-semibold text-brand-deep">{statusFilter ? 'No transactions match this filter' : 'No transactions found'}</p><p className="mt-2 text-sm text-muted">{statusFilter ? `There are no ${statusFilter} transactions.` : 'Payment records will appear here after checkout attempts.'}</p>{statusFilter ? <Button variant="secondary" className="mt-4" onClick={() => setStatus('')}>Clear filter</Button> : null}</div>
+        : filtered.length === 0 ? <div className="p-8 text-center"><p className="text-base font-semibold text-brand-deep">{search.trim() || statusFilter ? 'No transactions match your search or filter' : 'No transactions found'}</p><p className="mt-2 text-sm text-muted">Try a different search term or clear filters.</p><div className="mt-4 flex flex-wrap justify-center gap-2">{search.trim() ? <Button variant="secondary" onClick={() => setSearch('')}>Clear search</Button> : null}{statusFilter ? <Button variant="secondary" onClick={() => setStatus('')}>Clear filter</Button> : null}</div></div>
         : (<>
           <div className="hidden overflow-x-auto xl:block">
             <table className="min-w-full text-left text-sm">
@@ -86,7 +100,7 @@ function TransactionsContent() {
                 <th className="px-4 py-3 font-medium">Transaction ID</th><th className="px-4 py-3 font-medium">Buyer</th><th className="px-4 py-3 font-medium">Operator</th><th className="px-4 py-3 font-medium">Crop / Batch</th><th className="px-4 py-3 font-medium">Amount</th><th className="px-4 py-3 font-medium">Method</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium">Date</th>
               </tr></thead>
               <tbody>
-                {rows.map((p) => (
+                {filtered.map((p) => (
                   <tr key={p.id} className="border-t border-line align-middle">
                     <td className="px-4 py-3 font-mono text-xs text-ink break-all">{p.tranId}</td>
                     <td className="px-4 py-3 text-muted break-all">{p.buyerEmail || '—'}</td>
@@ -102,7 +116,7 @@ function TransactionsContent() {
             </table>
           </div>
           <div className="space-y-3 p-4 xl:hidden">
-            {rows.map((p) => (
+            {filtered.map((p) => (
               <div key={p.id} className="rounded-control border border-line p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="min-w-0 break-all font-mono text-xs text-ink">{p.tranId}</p>

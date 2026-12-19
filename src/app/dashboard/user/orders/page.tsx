@@ -1,8 +1,8 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { labelOrderStatus, labelPaymentStatus, orderTone, paymentTone, StatusPill } from '@/components/dashboard/status-pill';
@@ -43,6 +43,7 @@ function MyOrdersContent() {
   const selected = searchParams.get('status') || 'all';
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [retry, setRetry] = useState(0);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,25 +71,55 @@ function MyOrdersContent() {
     router.replace(qs ? `/dashboard/user/orders?${qs}` : '/dashboard/user/orders');
   }
 
+  const filtered = useMemo(() => {
+    if (state.status !== 'ready') return [];
+    const q = search.trim().toLowerCase();
+    if (!q) return state.orders;
+    return state.orders.filter((o) =>
+      [o.batchTitle, o.cropName, o.farmName, o.status, o.paymentStatus, o.tranId].some((v) =>
+        String(v).toLowerCase().includes(q),
+      ),
+    );
+  }, [search, state]);
+
   return (
     <div className="space-y-5">
       <Card>
         <CardBody className="p-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_220px]">
+            <div>
+              <label htmlFor="order-search" className="text-sm font-medium text-ink">Search orders</label>
+              <p className="mt-1 text-xs text-muted">Search by batch, crop, farm, status, payment status, or transaction ID.</p>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="order-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search orders..."
+                  className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink"
+                />
+                {search ? (
+                  <button type="button" onClick={() => setSearch('')} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>
+                    Clear
+                  </button>
+                ) : null}
+              </div>
+            </div>
             <div>
               <label htmlFor="order-status-filter" className="text-sm font-medium text-ink">Filter by status</label>
               <p className="mt-1 text-xs text-muted">Showing your own orders only.</p>
+              <select
+                id="order-status-filter"
+                value={selected}
+                onChange={(e) => onFilterChange(e.target.value)}
+                className="mt-2 w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink"
+              >
+                {STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
             </div>
-            <select
-              id="order-status-filter"
-              value={selected}
-              onChange={(e) => onFilterChange(e.target.value)}
-              className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink sm:w-56"
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
           </div>
         </CardBody>
       </Card>
@@ -107,14 +138,17 @@ function MyOrdersContent() {
             </button>
           </CardBody>
         </Card>
-      ) : state.orders.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <Card>
           <CardBody className="p-8 text-center">
-            <h2 className="text-xl font-semibold text-brand-deep">{selected === 'all' ? 'No orders yet' : 'No orders match this filter'}</h2>
+            <h2 className="text-xl font-semibold text-brand-deep">{search.trim() ? 'No orders match your search' : selected === 'all' ? 'No orders yet' : 'No orders match this filter'}</h2>
             <p className="mt-2 text-sm text-muted">
-              {selected === 'all' ? 'Your pre-orders will appear here after checkout.' : 'Try another status or clear the filter.'}
+              {search.trim() ? 'Try a different search term or clear the search.' : selected === 'all' ? 'Your pre-orders will appear here after checkout.' : 'Try another status or clear the filter.'}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {search.trim() ? (
+                <button type="button" onClick={() => setSearch('')} className={buttonStyles({ variant: 'secondary' })}>Clear search</button>
+              ) : null}
               {selected !== 'all' ? (
                 <button type="button" onClick={() => onFilterChange('all')} className={buttonStyles({ variant: 'secondary' })}>
                   Clear filter
@@ -143,7 +177,7 @@ function MyOrdersContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {state.orders.map((order) => (
+                  {filtered.map((order) => (
                     <tr key={order.id} className="align-top">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
@@ -168,7 +202,7 @@ function MyOrdersContent() {
             </div>
 
             <div className="divide-y divide-line md:hidden">
-              {state.orders.map((order) => (
+              {filtered.map((order) => (
                 <div key={order.id} className="p-4">
                   <div className="flex items-start gap-3">
                     <BatchImage src={order.image} alt={order.batchTitle} className="h-16 w-16 shrink-0 rounded-control" />

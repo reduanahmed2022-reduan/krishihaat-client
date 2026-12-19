@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 // (using native img for admin-entered crop URLs)
 import { Pencil, Plus, Power, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
-import { Button } from '@/components/ui/button';
+import { Button, buttonStyles } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { authApiFetch } from '@/lib/api';
 import { CROP_CATEGORIES } from '@/lib/constants';
@@ -37,6 +37,7 @@ export default function AdminCropsPage() {
   const [confirmDelete, setConfirmDelete] = useState<Crop | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
@@ -96,13 +97,26 @@ export default function AdminCropsPage() {
     } finally { setDeleting(false); }
   };
 
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return crops;
+    return crops.filter((c) => [c.name,c.category,c.season,c.description].some((v)=>String(v||'').toLowerCase().includes(q)));
+  }, [crops, search]);
+
   return (
     <DashboardShell title="Manage crops" allowRoles={['admin']}>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="w-full max-w-xl">
           <p className="text-sm text-muted">Add, edit, activate/deactivate, or delete unused crops.</p>
+          <label className="mt-3 block">
+            <span className="mb-1.5 block text-sm font-medium text-ink">Search crops</span>
+            <div className="flex gap-2">
+              <input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search crop name or category..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+              {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+            </div>
+          </label>
         </div>
-        <Button onClick={openAdd}><Plus className="h-4 w-4" aria-hidden="true" />Add crop</Button>
+        <Button onClick={openAdd} className="self-start"><Plus className="h-4 w-4" aria-hidden="true" />Add crop</Button>
       </div>
 
       {error ? (
@@ -113,8 +127,8 @@ export default function AdminCropsPage() {
         <CardBody className="p-0">
           {loading ? (
             <div className="space-y-3 p-5">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-control bg-cream" />)}</div>
-          ) : crops.length === 0 ? (
-            <div className="p-8 text-center"><p className="text-base font-semibold text-brand-deep">No crops yet</p><p className="mt-2 text-sm text-muted">Add the first crop so operators can create batches.</p></div>
+          ) : filtered.length === 0 ? (
+            <div className="p-8 text-center"><p className="text-base font-semibold text-brand-deep">{search.trim() ? 'No crops match your search' : 'No crops yet'}</p><p className="mt-2 text-sm text-muted">{search.trim() ? 'Try a different search term or clear the search.' : 'Add the first crop so operators can create batches.'}</p>{search.trim() ? <Button variant="secondary" className="mt-4" onClick={()=>setSearch('')}>Clear search</Button> : null}</div>
           ) : (
             <>
               <div className="hidden overflow-x-auto md:block">
@@ -123,7 +137,7 @@ export default function AdminCropsPage() {
                     <th className="px-4 py-3 font-medium">Crop</th><th className="px-4 py-3 font-medium">Category</th><th className="px-4 py-3 font-medium">Season</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium">Actions</th>
                   </tr></thead>
                   <tbody>
-                    {crops.map((crop) => (
+                    {filtered.map((crop) => (
                       <tr key={crop.id} className="border-t border-line align-middle">
                         <td className="px-4 py-3"><div className="flex items-center gap-3"><CropImage src={crop.image} alt={crop.name} /><span className="font-medium text-ink">{crop.name}</span></div></td>
                         <td className="px-4 py-3 text-muted">{crop.category}</td>
@@ -142,7 +156,7 @@ export default function AdminCropsPage() {
                 </table>
               </div>
               <div className="space-y-3 p-4 md:hidden">
-                {crops.map((crop) => (
+                {filtered.map((crop) => (
                   <div key={crop.id} className="rounded-control border border-line p-4">
                     <div className="flex items-start gap-3">
                       <CropImage src={crop.image} alt={crop.name} />

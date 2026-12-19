@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { StatusPill } from '@/components/dashboard/status-pill';
@@ -38,6 +38,7 @@ function paymentStatusTone(status: string): 'green' | 'amber' | 'red' | 'gray' {
 function PaymentsContent() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [retry, setRetry] = useState(0);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,6 +56,15 @@ function PaymentsContent() {
 
     return () => controller.abort();
   }, [retry]);
+
+  const filtered = useMemo(() => {
+    if (state.status !== 'ready') return [];
+    const q = search.trim().toLowerCase();
+    if (!q) return state.payments;
+    return state.payments.filter((p) =>
+      [p.batchTitle, p.status, p.tranId, p.cardType, String(p.amount)].some((v) => String(v).toLowerCase().includes(q)),
+    );
+  }, [search, state]);
 
   if (state.status === 'loading') {
     return (
@@ -93,70 +103,97 @@ function PaymentsContent() {
   }
 
   return (
-    <Card>
-      <CardBody className="p-0">
-        <div className="hidden overflow-x-auto md:block">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-cream text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Batch / crop</th>
-                <th className="px-5 py-3 font-semibold">Amount</th>
-                <th className="px-5 py-3 font-semibold">Transaction ID</th>
-                <th className="px-5 py-3 font-semibold">Method</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {state.payments.map((payment) => (
-                <tr key={payment.id} className="align-top">
-                  <td className="px-5 py-4 font-medium text-ink">{payment.batchTitle}</td>
-                  <td className="px-5 py-4 tabular-nums text-ink">{formatBdt(payment.amount)}</td>
-                  <td className="px-5 py-4">
-                    <span className="break-all font-mono text-xs text-muted">{payment.tranId}</span>
-                  </td>
-                  <td className="px-5 py-4 text-muted">{payment.cardType || '—'}</td>
-                  <td className="px-5 py-4">
-                    <StatusPill label={paymentStatusLabel(payment.status)} tone={paymentStatusTone(payment.status)} />
-                  </td>
-                  <td className="px-5 py-4 text-muted">{formatDateTime(payment.paidAt ?? payment.createdAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="divide-y divide-line md:hidden">
-          {state.payments.map((payment) => (
-            <div key={payment.id} className="space-y-3 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-ink">{payment.batchTitle}</p>
-                  <p className="mt-1 text-sm tabular-nums text-brand-deep">{formatBdt(payment.amount)}</p>
-                </div>
-                <StatusPill label={paymentStatusLabel(payment.status)} tone={paymentStatusTone(payment.status)} />
+    <div className="space-y-5">
+      <Card>
+        <CardBody className="p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="w-full">
+              <label htmlFor="payment-search" className="text-sm font-medium text-ink">Search payments</label>
+              <p className="mt-1 text-xs text-muted">Search by batch title, payment status, transaction ID, method, or amount.</p>
+              <div className="mt-2 flex gap-2">
+                <input id="payment-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search payments..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+                {search ? <button type="button" onClick={() => setSearch('')} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>Clear</button> : null}
               </div>
-              <dl className="grid gap-2 text-sm">
-                <div>
-                  <dt className="text-xs text-muted">Transaction ID</dt>
-                  <dd className="mt-0.5 break-all font-mono text-xs text-ink">{payment.tranId}</dd>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <dt className="text-xs text-muted">Method</dt>
-                    <dd className="text-ink">{payment.cardType || '—'}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted">Date</dt>
-                    <dd className="text-ink">{formatDateTime(payment.paidAt ?? payment.createdAt)}</dd>
-                  </div>
-                </div>
-              </dl>
             </div>
-          ))}
-        </div>
-      </CardBody>
-    </Card>
+          </div>
+        </CardBody>
+      </Card>
+
+      {filtered.length === 0 ? (
+        <Card>
+          <CardBody className="p-8 text-center">
+            <h2 className="text-xl font-semibold text-brand-deep">No payments match your search</h2>
+            <p className="mt-2 text-sm text-muted">Try a different search term or clear the search.</p>
+            <button type="button" onClick={() => setSearch('')} className={buttonStyles({ variant: 'secondary', className: 'mt-5' })}>Clear search</button>
+          </CardBody>
+        </Card>
+      ) : (
+        <Card>
+          <CardBody className="p-0">
+            <div className="hidden overflow-x-auto md:block">
+              <table className="min-w-full text-left text-sm">
+                <thead className="bg-cream text-xs uppercase tracking-wide text-muted">
+                  <tr>
+                    <th className="px-5 py-3 font-semibold">Batch / crop</th>
+                    <th className="px-5 py-3 font-semibold">Amount</th>
+                    <th className="px-5 py-3 font-semibold">Transaction ID</th>
+                    <th className="px-5 py-3 font-semibold">Method</th>
+                    <th className="px-5 py-3 font-semibold">Status</th>
+                    <th className="px-5 py-3 font-semibold">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {filtered.map((payment) => (
+                    <tr key={payment.id} className="align-top">
+                      <td className="px-5 py-4 font-medium text-ink">{payment.batchTitle}</td>
+                      <td className="px-5 py-4 tabular-nums text-ink">{formatBdt(payment.amount)}</td>
+                      <td className="px-5 py-4">
+                        <span className="break-all font-mono text-xs text-muted">{payment.tranId}</span>
+                      </td>
+                      <td className="px-5 py-4 text-muted">{payment.cardType || '-'}</td>
+                      <td className="px-5 py-4">
+                        <StatusPill label={paymentStatusLabel(payment.status)} tone={paymentStatusTone(payment.status)} />
+                      </td>
+                      <td className="px-5 py-4 text-muted">{formatDateTime(payment.paidAt ?? payment.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="divide-y divide-line md:hidden">
+              {filtered.map((payment) => (
+                <div key={payment.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-ink">{payment.batchTitle}</p>
+                      <p className="mt-1 text-sm tabular-nums text-brand-deep">{formatBdt(payment.amount)}</p>
+                    </div>
+                    <StatusPill label={paymentStatusLabel(payment.status)} tone={paymentStatusTone(payment.status)} />
+                  </div>
+                  <dl className="grid gap-2 text-sm">
+                    <div>
+                      <dt className="text-xs text-muted">Transaction ID</dt>
+                      <dd className="mt-0.5 break-all font-mono text-xs text-ink">{payment.tranId}</dd>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <dt className="text-xs text-muted">Method</dt>
+                        <dd className="text-ink">{payment.cardType || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted">Date</dt>
+                        <dd className="text-ink">{formatDateTime(payment.paidAt ?? payment.createdAt)}</dd>
+                      </div>
+                    </div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </CardBody>
+        </Card>
+      )}
+    </div>
   );
 }
 
