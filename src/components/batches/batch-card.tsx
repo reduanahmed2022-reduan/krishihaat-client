@@ -52,12 +52,17 @@ export function BatchCard({ batch }: BatchCardProps) {
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-primary">
-            {batch.cropName}
-          </p>
-          <h3 className="mt-1 line-clamp-2 text-lg font-semibold text-ink">{batch.title}</h3>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-primary">
+              {batch.cropName}
+            </p>
+            <p className="shrink-0 rounded-full border border-line bg-cream/60 px-2.5 py-1 text-[11px] font-medium text-muted">
+              {batch.category}
+            </p>
+          </div>
+          <h3 className="mt-2 line-clamp-2 text-lg font-semibold text-ink">{batch.title}</h3>
 
-          <div className="mt-3 space-y-1.5 text-sm text-muted">
+          <div className="mt-3 space-y-2 text-sm text-muted">
             <p className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
               <span className="line-clamp-1">
@@ -89,15 +94,10 @@ export function BatchCard({ batch }: BatchCardProps) {
             </div>
           </div>
 
-          <div className="mt-4 flex items-end justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted">Price per kg</p>
-              <p className="font-display text-xl font-bold text-brand-deep tabular-nums">
-                {formatBdt(batch.pricePerKg)}
-              </p>
-            </div>
-            <p className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">
-              {batch.category}
+          <div className="mt-4">
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">Price per kg</p>
+            <p className="mt-1 font-display text-xl font-bold text-brand-deep tabular-nums">
+              {formatBdt(batch.pricePerKg)}
             </p>
           </div>
 

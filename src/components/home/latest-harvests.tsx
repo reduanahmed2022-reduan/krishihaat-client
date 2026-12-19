@@ -46,13 +46,13 @@ export function LatestHarvests() {
 
   return (
     <section className="public-container section-spacing">
-      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl space-y-3">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-primary">
             Fresh from the field
           </p>
           <h2 className="font-display text-3xl font-semibold text-brand-deep sm:text-4xl">Latest Harvests</h2>
-          <p className="text-base leading-relaxed text-muted">
+          <p className="max-w-xl text-base leading-relaxed text-muted">
             Real open batches from verified farmer groups, ready for pre-order by kilogram.
           </p>
         </div>
