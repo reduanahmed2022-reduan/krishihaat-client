@@ -26,7 +26,7 @@ function XLogo() {
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#E0F2FE] text-[#073B4C]">
+    <footer className="bg-[#FAF8F3] text-[#073B4C]">
       <div className="public-container py-[14px] sm:py-[22px]">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-2">
@@ -85,7 +85,7 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#BAE6FD] text-[#073B4C] transition-colors hover:border-[#06B6D4] hover:text-[#06B6D4]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E0D2] text-[#073B4C] transition-colors hover:border-[#06B6D4] hover:text-[#06B6D4]"
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -95,7 +95,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="X"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#BAE6FD] text-[#073B4C] transition-colors hover:border-[#06B6D4] hover:text-[#06B6D4]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E0D2] text-[#073B4C] transition-colors hover:border-[#06B6D4] hover:text-[#06B6D4]"
               >
                 <XLogo />
               </a>
@@ -103,7 +103,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-6 border-t border-[#BAE6FD] pt-3 text-center text-xs text-[#073B4C]/80 sm:text-left">
+        <div className="mt-6 border-t border-[#E7E0D2] pt-3 text-center text-xs text-[#073B4C]/80 sm:text-left">
           © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
         </div>
       </div>
