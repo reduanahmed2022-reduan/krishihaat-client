@@ -202,7 +202,7 @@ function PreOrderForm({
   return (
     <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
       <div className="rounded-control bg-section-green px-4 py-3 text-sm leading-relaxed text-brand-deep" role="note">
-        This batch is open. Review your delivery details, then continue to secure SSLCommerz payment.
+        This batch is open. Review your delivery details, then continue to secure Stripe payment.
       </div>
 
       <Field label="Full name" htmlFor="order-name">
@@ -334,7 +334,7 @@ function PreOrderForm({
       </Button>
 
       <p className="text-xs leading-relaxed text-muted">
-        You will be redirected to SSLCommerz to complete payment. Your order is confirmed only after payment is validated.
+        You will be redirected to Stripe to complete payment. Your order is confirmed only after payment is verified.
       </p>
     </form>
   );
