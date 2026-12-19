@@ -2,20 +2,19 @@
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BadgeCheck, Bot, CalendarDays, CreditCard, Scale } from 'lucide-react';
+import { BadgeCheck, CalendarDays, CreditCard, Scale } from 'lucide-react';
 
 import { BatchImage } from '@/components/shared/batch-image';
 import { buttonStyles } from '@/components/ui/button';
 
 const trustPoints = [
   { icon: BadgeCheck, label: 'Verified farmer groups' },
-  { icon: CalendarDays, label: 'Seasonal batches' },
+  { icon: CalendarDays, label: 'Harvest date clarity' },
   { icon: Scale, label: 'Pre-order by kg' },
-  { icon: CreditCard, label: 'SSLCommerz sandbox payment' },
-  { icon: Bot, label: 'AI Harvest Assistant' },
+  { icon: CreditCard, label: 'Secure Stripe test payment' },
 ] as const;
 
-const HERO_IMAGE = '/hero-rice-terraces.webp';
+const HERO_IMAGE = '/hero-farm-banner.webp';
 
 export function HomeHero() {
   const shouldReduceMotion = useReducedMotion();
@@ -90,7 +89,7 @@ export function HomeHero() {
               <div className="absolute -left-10 -top-10 z-10 h-32 w-32 rounded-full border border-white/30 bg-white/10 backdrop-blur-[2px]" aria-hidden="true" />
               <BatchImage
                 src={HERO_IMAGE}
-                alt="Terraced green rice fields at sunrise"
+                alt="Fresh farm produce and green field harvest banner"
                 className="aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]"
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
@@ -114,7 +113,7 @@ export function HomeHero() {
             : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.45, delay: 0.28 } })}
         >
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-muted">Built for trust</p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {trustPoints.map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-3 rounded-2xl border border-line/80 bg-surface/70 px-4 py-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-section-green text-brand-primary">

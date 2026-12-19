@@ -1,4 +1,4 @@
-import { Scale, Search, ShieldCheck, Truck } from 'lucide-react';
+import { CalendarCheck, Scale, Search, ShieldCheck } from 'lucide-react';
 
 import { MotionReveal } from '@/components/shared/motion-reveal';
 import { Card } from '@/components/ui/card';
@@ -17,12 +17,12 @@ const steps = [
   {
     icon: ShieldCheck,
     title: 'Pay securely',
-    description: 'Complete payment through the SSLCommerz sandbox flow. An order is confirmed only after validation.',
+    description: 'Complete payment through Stripe test checkout. An order is confirmed only after server-side verification.',
   },
   {
-    icon: Truck,
-    title: 'Follow the harvest',
-    description: 'After confirmation, the operator manages the batch and delivery progress from harvest to handover.',
+    icon: CalendarCheck,
+    title: 'Track your order',
+    description: 'After confirmation, follow order and payment status from your dashboard.',
   },
 ] as const;
 
