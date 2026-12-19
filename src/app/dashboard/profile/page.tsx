@@ -219,7 +219,7 @@ function ProfileContent() {
       <Card className="self-start">
         <CardBody className="p-6">
           <div className="flex flex-col items-center text-center">
-            <div className="h-28 w-28 overflow-hidden rounded-full border border-line bg-section-green ring-1 ring-line/60">
+            <div className="h-44 w-44 overflow-hidden rounded-full border border-line bg-surface ring-1 ring-line/60 sm:h-52 sm:w-52">
               {previewSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -229,8 +229,8 @@ function ProfileContent() {
                   onError={() => setPreviewBroken(true)}
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-brand-deep text-white" aria-label="KrishiHaat logo avatar" role="img">
-                  <LogoMark className="h-[72%] w-[72%]" />
+                <div className="flex h-full w-full items-center justify-center bg-surface" aria-label="KrishiHaat logo avatar" role="img">
+                  <LogoMark className="h-full w-full" />
                 </div>
               )}
             </div>

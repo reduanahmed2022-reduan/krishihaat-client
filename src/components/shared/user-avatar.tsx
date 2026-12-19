@@ -62,11 +62,11 @@ export function UserAvatar({
       aria-label={name?.trim() ? `${name.trim()} profile` : 'Profile'}
       role="img"
       className={cn(
-        'flex items-center justify-center overflow-hidden rounded-full bg-brand-deep text-white ring-1 ring-line/60',
+        'flex items-center justify-center overflow-hidden rounded-full bg-surface ring-1 ring-line/60',
         className,
       )}
     >
-      <LogoMark className="h-[72%] w-[72%]" />
+      <LogoMark className="h-full w-full" />
     </div>
   );
 }
