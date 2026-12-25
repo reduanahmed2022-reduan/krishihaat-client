@@ -162,7 +162,7 @@ export default function AdminCropsPage() {
                       <CropImage src={crop.image} alt={crop.name} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2"><p className="font-medium text-ink">{crop.name}</p><StatusBadge active={crop.isActive} /></div>
-                        <p className="mt-1 text-xs text-muted">{crop.category} � {crop.season}</p>
+                        <p className="mt-1 text-xs text-muted">{crop.category} · {crop.season}</p>
                       </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">

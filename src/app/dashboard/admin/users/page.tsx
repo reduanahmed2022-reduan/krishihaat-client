@@ -12,20 +12,14 @@ import { authApiFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 
 type Role = 'user' | 'operator' | 'admin';
-interface AdminUser { id: string; name: string; email: string; image: string; role: Role; district: string; farmName: string; isVerified: boolean; createdAt: string | null; }
+interface AdminUser { id: string; name: string; email: string; image: string; role: Role; district: string; farmName: string; isVerified: boolean; isBlocked?: boolean; createdAt: string | null; }
 
 const ROLE_OPTIONS: Array<{ value: '' | Role; label: string }> = [
   { value: '', label: 'All' }, { value: 'user', label: 'User' }, { value: 'operator', label: 'Operator' }, { value: 'admin', label: 'Admin' },
 ];
 
-function roleBadge(role: Role) {
-  const cls = role === 'admin' ? 'bg-amber-100 text-amber-800' : role === 'operator' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-700';
-  const label = role === 'admin' ? 'Admin' : role === 'operator' ? 'Operator' : 'User';
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}>{label}</span>;
-}
-
 function verifyBadge(user: AdminUser) {
-  if (user.role !== 'operator') return <span className="text-xs text-muted">—</span>;
+  if (user.role !== 'operator') return <span className="text-xs text-muted">N/A</span>;
   return user.isVerified
     ? <span className="inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">Verified</span>
     : <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Pending</span>;
@@ -40,16 +34,16 @@ function UsersContent() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<AdminUser | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [confirm, setConfirm] = useState<{ user: AdminUser; action: 'approve' | 'reject' | 'unverify' } | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      const qs = roleFilter ? `?role=${encodeURIComponent(roleFilter)}` : '';
-      const data = await authApiFetch<AdminUser[]>(`/api/admin/users${qs}`);
-      setUsers(data);
+      const params = roleFilter ? `?role=${roleFilter}` : '';
+      const data = await authApiFetch<AdminUser[]>(`/api/admin/users${params}`);
+      setUsers(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load users.');
     } finally { setLoading(false); }
@@ -57,48 +51,60 @@ function UsersContent() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const setRole = (value: '' | Role) => {
+  const setRoleFilter = (value: '' | Role) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value) params.set('role', value); else params.delete('role');
     const q = params.toString();
     router.replace(q ? `${pathname}?${q}` : pathname);
   };
 
-  const doVerify = async () => {
-    if (!confirm) return;
-    setSaving(true);
+  const patchUser = async (user: AdminUser, body: { role?: Role; isBlocked?: boolean }) => {
+    setSavingId(user.id);
     try {
-      await authApiFetch<AdminUser>(`/api/admin/users/${confirm.id}/verify`, { method: 'PATCH', body: JSON.stringify({ isVerified: !confirm.isVerified }) });
-      toast.success(confirm.isVerified ? 'Operator marked as unverified.' : 'Operator verified.');
+      await authApiFetch<AdminUser>(`/api/admin/users/${user.id}`, { method: 'PATCH', body: JSON.stringify(body) });
+      toast.success('User updated.');
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not update user.');
+    } finally { setSavingId(null); }
+  };
+
+  const doVerifyAction = async () => {
+    if (!confirm) return;
+    setSavingId(confirm.user.id);
+    try {
+      const isVerified = confirm.action === 'approve';
+      await authApiFetch<AdminUser>(`/api/admin/users/${confirm.user.id}/verify`, { method: 'PATCH', body: JSON.stringify({ isVerified }) });
+      toast.success(confirm.action === 'approve' ? 'Operator approved.' : confirm.action === 'reject' ? 'Operator rejected.' : 'Operator unverified.');
       setConfirm(null);
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not update verification.');
-    } finally { setSaving(false); }
+    } finally { setSavingId(null); }
   };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return users;
-    return users.filter((u) => [u.name,u.email,u.role,u.district,u.farmName,u.role==='operator' ? (u.isVerified ? 'verified' : 'pending') : ''].some((v) => String(v||'').toLowerCase().includes(q)));
+    return users.filter((u) => [u.name, u.email, u.role, u.district, u.farmName, u.role === 'operator' ? (u.isVerified ? 'verified' : 'pending') : '', u.isBlocked ? 'blocked' : 'active'].some((v) => String(v || '').toLowerCase().includes(q)));
   }, [search, users]);
 
   return (
     <DashboardShell title="Manage users" allowRoles={['admin']}>
       <div className="mb-5 grid gap-4 lg:grid-cols-[1fr_220px] lg:items-end">
         <div>
-          <p className="text-sm text-muted">Review accounts and verify operator access. Roles cannot be changed here.</p>
+          <p className="text-sm text-muted">Review accounts, change roles, block/unblock users, and verify operators.</p>
           <label className="mt-3 block">
             <span className="mb-1.5 block text-sm font-medium text-ink">Search users</span>
             <div className="flex gap-2">
-              <input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search name, email, role, district..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
-              {search ? <button type="button" onClick={()=>setSearch('')} className={buttonStyles({variant:'secondary', size:'sm'})}>Clear</button> : null}
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, email, role, district..." className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink" />
+              {search ? <button type="button" onClick={() => setSearch('')} className={buttonStyles({ variant: 'secondary', size: 'sm' })}>Clear</button> : null}
             </div>
           </label>
         </div>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">Filter by role</span>
-          <select value={roleFilter} onChange={(e) => setRole(e.target.value as '' | Role)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink">
+          <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as '' | Role)} className="w-full rounded-control border border-line bg-surface px-3 py-2.5 text-sm text-ink">
             {ROLE_OPTIONS.map((o) => <option key={o.label} value={o.value}>{o.label}</option>)}
           </select>
         </label>
@@ -118,7 +124,7 @@ function UsersContent() {
               <p className="mt-2 text-sm text-muted">Try a different search term or clear filters.</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {search.trim() ? <Button variant="secondary" onClick={() => setSearch('')}>Clear search</Button> : null}
-                {roleFilter ? <Button variant="secondary" onClick={() => setRole('')}>Clear filter</Button> : null}
+                {roleFilter ? <Button variant="secondary" onClick={() => setRoleFilter('')}>Clear filter</Button> : null}
               </div>
             </div>
           ) : (
@@ -126,40 +132,88 @@ function UsersContent() {
               <div className="hidden overflow-x-auto lg:block">
                 <table className="min-w-full text-left text-sm">
                   <thead className="bg-cream/70 text-muted"><tr>
-                    <th className="px-4 py-3 font-medium">User</th><th className="px-4 py-3 font-medium">Role</th><th className="px-4 py-3 font-medium">District</th><th className="px-4 py-3 font-medium">Joined</th><th className="px-4 py-3 font-medium">Farm</th><th className="px-4 py-3 font-medium">Verification</th><th className="px-4 py-3 font-medium">Action</th>
+                    <th className="px-4 py-3 font-medium">User</th>
+                    <th className="px-4 py-3 font-medium">Role</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">District</th>
+                    <th className="px-4 py-3 font-medium">Joined</th>
+                    <th className="px-4 py-3 font-medium">Farm</th>
+                    <th className="px-4 py-3 font-medium">Verification</th>
+                    <th className="px-4 py-3 font-medium">Actions</th>
                   </tr></thead>
                   <tbody>
                     {filtered.map((u) => (
                       <tr key={u.id} className="border-t border-line align-middle">
                         <td className="px-4 py-3"><div className="flex items-center gap-3"><UserAvatar src={u.image} name={u.name} className="h-10 w-10" textClassName="text-xs" /><div className="min-w-0"><p className="truncate font-medium text-ink">{u.name || 'Unnamed user'}</p><p className="truncate text-xs text-muted">{u.email}</p></div></div></td>
-                        <td className="px-4 py-3">{roleBadge(u.role)}</td>
+                        <td className="px-4 py-3">
+                          <select value={u.role} disabled={savingId === u.id} onChange={(e) => void patchUser(u, { role: e.target.value as Role })} className="rounded-control border border-line bg-surface px-2 py-1.5 text-xs text-ink">
+                            <option value="user">User</option><option value="operator">Operator</option><option value="admin">Admin</option>
+                          </select>
+                        </td>
+                        <td className="px-4 py-3">{u.isBlocked ? <span className="inline-flex rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">Blocked</span> : <span className="inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">Active</span>}</td>
                         <td className="px-4 py-3 text-muted">{u.district || '—'}</td>
                         <td className="px-4 py-3 text-muted">{u.createdAt ? formatDate(u.createdAt) : '—'}</td>
                         <td className="px-4 py-3 text-muted">{u.farmName || '—'}</td>
                         <td className="px-4 py-3">{verifyBadge(u)}</td>
-                        <td className="px-4 py-3">{u.role === 'operator' ? <Button variant="secondary" size="sm" onClick={() => setConfirm(u)}>{u.isVerified ? 'Unverify' : 'Verify'}</Button> : <span className="text-xs text-muted">No action</span>}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-2">
+                            <Button variant="secondary" size="sm" disabled={savingId === u.id} onClick={() => void patchUser(u, { isBlocked: !u.isBlocked })}>{u.isBlocked ? 'Unblock' : 'Block'}</Button>
+                            {u.role === 'operator' && !u.isVerified ? (
+                              <>
+                                <Button size="sm" disabled={savingId === u.id} onClick={() => setConfirm({ user: u, action: 'approve' })}>Approve</Button>
+                                <Button variant="secondary" size="sm" disabled={savingId === u.id} onClick={() => setConfirm({ user: u, action: 'reject' })}>Reject</Button>
+                              </>
+                            ) : u.role === 'operator' ? (
+                              <Button variant="secondary" size="sm" disabled={savingId === u.id} onClick={() => setConfirm({ user: u, action: 'unverify' })}>Unverify</Button>
+                            ) : null}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+
               <div className="space-y-3 p-4 lg:hidden">
                 {filtered.map((u) => (
                   <div key={u.id} className="rounded-control border border-line p-4">
                     <div className="flex items-start gap-3">
                       <UserAvatar src={u.image} name={u.name} className="h-10 w-10" textClassName="text-xs" />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-start justify-between gap-2"><p className="font-medium text-ink">{u.name || 'Unnamed user'}</p>{roleBadge(u.role)}</div>
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <p className="font-medium text-ink">{u.name || 'Unnamed user'}</p>
+                          {u.isBlocked ? <span className="inline-flex rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">Blocked</span> : <span className="inline-flex rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">Active</span>}
+                        </div>
                         <p className="mt-1 break-all text-xs text-muted">{u.email}</p>
                       </div>
                     </div>
+
                     <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <dt className="text-muted">Role</dt>
+                        <dd className="mt-1">
+                          <select value={u.role} disabled={savingId === u.id} onChange={(e) => void patchUser(u, { role: e.target.value as Role })} className="w-full rounded-control border border-line bg-surface px-2 py-1.5 text-xs text-ink">
+                            <option value="user">User</option><option value="operator">Operator</option><option value="admin">Admin</option>
+                          </select>
+                        </dd>
+                      </div>
                       <div><dt className="text-muted">District</dt><dd className="text-ink">{u.district || '—'}</dd></div>
                       <div><dt className="text-muted">Joined</dt><dd className="text-ink">{u.createdAt ? formatDate(u.createdAt) : '—'}</dd></div>
                       <div><dt className="text-muted">Farm</dt><dd className="text-ink">{u.farmName || '—'}</dd></div>
-                      <div><dt className="text-muted">Verification</dt><dd>{verifyBadge(u)}</dd></div>
+                      <div className="col-span-2"><dt className="text-muted">Verification</dt><dd className="mt-1">{verifyBadge(u)}</dd></div>
                     </dl>
-                    {u.role === 'operator' ? <div className="mt-3"><Button variant="secondary" size="sm" onClick={() => setConfirm(u)}>{u.isVerified ? 'Unverify operator' : 'Verify operator'}</Button></div> : null}
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button variant="secondary" size="sm" disabled={savingId === u.id} onClick={() => void patchUser(u, { isBlocked: !u.isBlocked })}>{u.isBlocked ? 'Unblock' : 'Block'}</Button>
+                      {u.role === 'operator' && !u.isVerified ? (
+                        <>
+                          <Button size="sm" disabled={savingId === u.id} onClick={() => setConfirm({ user: u, action: 'approve' })}>Approve</Button>
+                          <Button variant="secondary" size="sm" disabled={savingId === u.id} onClick={() => setConfirm({ user: u, action: 'reject' })}>Reject</Button>
+                        </>
+                      ) : u.role === 'operator' ? (
+                        <Button variant="secondary" size="sm" disabled={savingId === u.id} onClick={() => setConfirm({ user: u, action: 'unverify' })}>Unverify operator</Button>
+                      ) : null}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -171,15 +225,15 @@ function UsersContent() {
       {confirm ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
           <div className="w-full max-w-lg rounded-card border border-line bg-surface p-6 shadow-soft">
-            <h2 className="text-xl font-bold text-brand-deep">{confirm.isVerified ? 'Unverify operator?' : 'Verify operator?'}</h2>
+            <h2 className="text-xl font-bold text-brand-deep">{confirm.action === 'approve' ? 'Approve operator?' : confirm.action === 'reject' ? 'Reject operator?' : 'Unverify operator?'}</h2>
             <p className="mt-2 text-sm text-muted">
-              {confirm.isVerified
-                ? `This will block ${confirm.name || confirm.email} from creating new batches until verified again.`
-                : `This will allow ${confirm.name || confirm.email} to create batches. Only do this after checking the operator details.`}
+              {confirm.action === 'approve'
+                ? `This will allow ${confirm.user.name || confirm.user.email} to create batches.`
+                : `This will keep ${confirm.user.name || confirm.user.email} unverified and unable to create batches.`}
             </p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
-              <Button variant="secondary" onClick={() => setConfirm(null)} disabled={saving}>Cancel</Button>
-              <Button onClick={() => void doVerify()} disabled={saving}>{saving ? 'Saving...' : confirm.isVerified ? 'Unverify operator' : 'Verify operator'}</Button>
+              <Button variant="secondary" onClick={() => setConfirm(null)} disabled={savingId === confirm.user.id}>Cancel</Button>
+              <Button onClick={() => void doVerifyAction()} disabled={savingId === confirm.user.id}>{savingId === confirm.user.id ? 'Saving...' : confirm.action === 'approve' ? 'Approve' : confirm.action === 'reject' ? 'Reject' : 'Unverify'}</Button>
             </div>
           </div>
         </div>

@@ -45,6 +45,7 @@ function navForRole(role: Role): NavItem[] {
       { href: '/dashboard/operator/add-batch', label: 'Add Batch', icon: PlusCircle },
       { href: '/dashboard/operator/my-batches', label: 'My Batches', icon: ClipboardList },
       { href: '/dashboard/operator/orders', label: 'Orders', icon: Package },
+      { href: '/dashboard/operator/payments', label: 'Payments / Earnings', icon: ReceiptText },
       { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
       { href: '/', label: 'Home', icon: Home, exact: true },
     ];
@@ -54,6 +55,7 @@ function navForRole(role: Role): NavItem[] {
     { href: '/dashboard/admin/crops', label: 'Manage Crops', icon: Leaf },
     { href: '/dashboard/admin/users', label: 'Manage Users', icon: Users },
     { href: '/dashboard/admin/batches', label: 'All Batches', icon: ShoppingBasket },
+    { href: '/dashboard/admin/orders', label: 'All Orders', icon: Package },
     { href: '/dashboard/admin/transactions', label: 'Transactions', icon: ReceiptText },
     { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
     { href: '/', label: 'Home', icon: Home, exact: true },

@@ -1,8 +1,9 @@
-'use client';
+﻿'use client';
 
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useEffect, useState } from 'react';
 
 import { apiFetch } from '@/lib/api';
+import { formatBdt, formatDate, formatKg } from '@/lib/format';
 import type { Batch } from '@/types/public';
 import { PreOrderPanel } from '@/components/batches/pre-order-panel';
 
@@ -14,8 +15,6 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
   const [batch, setBatch] = useState<Batch | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState(1);
-  const maxQuantity = batch ? (batch.availableKg > 0 ? batch.availableKg : batch.totalKg) : 1;
 
   useEffect(() => {
     let isCurrent = true;
@@ -48,15 +47,10 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
     };
   }, [id]);
 
-  const handleQuantityChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = Math.max(1, Math.min(maxQuantity, Number(event.target.value)));
-    setQuantity(value);
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-surface/50 backdrop-blur p-8" aria-busy="true">
-        <div className="max-w-2xl mx-auto text-center text-muted">Loading batch details…</div>
+        <div className="max-w-2xl mx-auto text-center text-muted">Loading batch details...</div>
       </div>
     );
   }
@@ -72,7 +66,7 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
           <button
             type="button"
             onClick={() => { window.location.href = '/batches'; }}
-            className="px-6 py-3 rounded-xl font-medium text-white transition-colors hover:bg-brand-deep/90"
+            className="px-6 py-3 rounded-xl font-medium text-white bg-brand-primary transition-colors hover:bg-brand-deep/90"
           >
             Browse All Batches
           </button>
@@ -80,6 +74,10 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
       </div>
     );
   }
+
+  const available = Math.max(0, batch.availableKg);
+  const total = Math.max(batch.totalKg, 0);
+  const progress = total > 0 ? Math.min(100, Math.max(0, Math.round((available / total) * 100))) : 0;
 
   return (
     <div className="min-h-screen bg-surface/95">
@@ -90,68 +88,77 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
               <img
                 src={batch.image}
                 alt={batch.title}
-                className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-[1.05]"
+                className="object-cover w-full h-full"
                 loading="eager"
               />
             </div>
-            <div className="mt-4 text-sm text-muted">
-              <p className="font-medium">{batch.farmName}</p>
-              <p className="text-muted/60">{batch.district}</p>
+            <div className="mt-6">
+              <p className="text-sm font-medium text-muted">Description</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink sm:text-base">{batch.description}</p>
             </div>
           </div>
 
           <div className="lg:col-span-5 bg-white/95 rounded-2xl p-6 sm:p-8 shadow-soft">
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-semibold text-brand-deep">{batch.title}</h1>
-              <span className="text-sm font-medium text-muted">
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-primary">{batch.cropName} · {batch.category}</p>
+                <h1 className="mt-2 text-2xl font-semibold text-brand-deep">{batch.title}</h1>
+              </div>
+              <span className="shrink-0 rounded-full border border-line bg-cream/60 px-3 py-1 text-xs font-medium text-muted">
                 {batch.status?.toUpperCase() ?? 'OPEN'}
               </span>
             </div>
 
-            <div className="mb-4">
-              <p className="text-sm font-medium text-muted">Crop</p>
-              <p className="text-2xl font-bold text-brand-deep">{batch.cropName}</p>
-            </div>
-
-            <div className="mb-4">
-              <p className="text-sm font-medium text-muted">Category</p>
-              <span className="text-sm font-medium text-brand-deep">{batch.category}</span>
-            </div>
-
             <div className="mb-4 grid grid-cols-2 gap-3">
-              <div>
-                <p className="text-sm font-medium text-muted">Farmer Group</p>
-                <p className="text-medium">{batch.farmName}</p>
-              </div>
               <div>
                 <p className="text-sm font-medium text-muted">District</p>
                 <p className="text-medium">{batch.district}</p>
               </div>
-            </div>
-
-            <div className="mb-4">
-              <p className="text-sm font-medium text-muted">Harvest Date</p>
-              <p className="text-medium">{batch.harvestDate}</p>
-            </div>
-
-            <div className="mb-4">
-              <p className="text-sm font-medium text-muted">Available Quantity</p>
-              <div className="mt-2">
-                <input
-                  type="number"
-                  min={1}
-                  max={maxQuantity}
-                  value={quantity}
-                  onChange={handleQuantityChange}
-                  className="w-full px-4 py-3 rounded-xl border border-line focus:border-brand-primary"
-                />
-                <p className="text-xs text-muted/60 mt-1">Max available: {maxQuantity} kg</p>
+              <div>
+                <p className="text-sm font-medium text-muted">Harvest Date</p>
+                <p className="text-medium">{formatDate(batch.harvestDate)}</p>
               </div>
             </div>
 
-            <div className="mb-6">
-              <p className="text-sm font-medium text-muted">Price per kg</p>
-              <p className="text-3xl font-bold text-brand-deep">{batch.pricePerKg} BDT</p>
+            <div className="mb-4 grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-sm font-medium text-muted">Price per kg</p>
+                <p className="text-xl font-bold text-brand-deep">{formatBdt(batch.pricePerKg)}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-muted">Minimum order</p>
+                <p className="text-medium">{formatKg(batch.minOrderKg)}</p>
+              </div>
+            </div>
+
+            <div className="mb-4 grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-sm font-medium text-muted">Delivery charge</p>
+                <p className="text-medium">{formatBdt(batch.deliveryCharge)}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-muted">Available / Total</p>
+                <p className="text-medium">{formatKg(available)} / {formatKg(total)}</p>
+              </div>
+            </div>
+
+            <div className="mb-6 rounded-control bg-section-green px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-ink">Available quantity</span>
+                <span className="tabular-nums text-muted">{formatKg(available)} of {formatKg(total)}</span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${batch.title} available harvest quantity`} aria-valuenow={available} aria-valuemin={0} aria-valuemax={total}>
+                <div className="h-full rounded-full bg-brand-primary" style={{ width: `${progress}%` }} />
+              </div>
+            </div>
+
+            <div className="mb-6 rounded-control border border-line bg-cream/40 p-4">
+              <p className="text-sm font-medium text-muted">Operator summary</p>
+              <div className="mt-3 grid gap-2 text-sm">
+                <p><span className="text-muted">Farm name:</span> <span className="font-medium text-ink">{batch.farmName}</span></p>
+                <p><span className="text-muted">Operator name:</span> <span className="font-medium text-ink">{batch.operatorName}</span></p>
+                <p><span className="text-muted">District:</span> <span className="font-medium text-ink">{batch.district}</span></p>
+              </div>
             </div>
 
             <div className="pt-6 border-t border-line/40">

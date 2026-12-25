@@ -115,7 +115,7 @@ function PreOrderForm({
   const summary = useMemo(() => {
     if (!quantityValid) {
       return {
-        quantityLabel: 'â€”',
+        quantityLabel: '—',
         totalLabel: formatBdt(batch.deliveryCharge),
       };
     }
@@ -202,7 +202,7 @@ function PreOrderForm({
   return (
     <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
       <div className="rounded-control bg-section-green px-4 py-3 text-sm leading-relaxed text-brand-deep" role="note">
-        This batch is open. Review your delivery details, then continue to secure Stripe payment.
+        This batch is open. Review your delivery details, then continue to secure SSLCommerz sandbox payment.
       </div>
 
       <Field label="Full name" htmlFor="order-name">
@@ -324,7 +324,7 @@ function PreOrderForm({
         </dl>
         <p className="mt-3 text-xs text-muted">
           {quantityValid
-            ? `${quantity} kg Ã— ${formatBdt(batch.pricePerKg)} + ${formatBdt(batch.deliveryCharge)} delivery`
+            ? `${quantity} kg × ${formatBdt(batch.pricePerKg)} + ${formatBdt(batch.deliveryCharge)} delivery`
             : 'Enter a valid quantity to see the total.'}
         </p>
       </div>
@@ -334,7 +334,7 @@ function PreOrderForm({
       </Button>
 
       <p className="text-xs leading-relaxed text-muted">
-        You will be redirected to Stripe to complete payment. Your order is confirmed only after payment is verified.
+        You will be redirected to SSLCommerz (sandbox) to complete payment. Your order is confirmed only after payment is verified.
       </p>
     </form>
   );
@@ -382,4 +382,3 @@ function inputClass(error?: string): string {
     error ? 'border-danger' : 'border-line'
   }`;
 }
-

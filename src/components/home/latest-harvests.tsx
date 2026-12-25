@@ -17,7 +17,7 @@ type LoadState =
   | { status: 'ready'; batches: Batch[] }
   | { status: 'error'; message: string };
 
-const HOME_BATCH_LIMIT = 24;
+const HOME_BATCH_LIMIT = 6;
 
 export function LatestHarvests() {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
@@ -68,7 +68,7 @@ export function LatestHarvests() {
           </Link>
         </div>
 
-        {state.status === 'loading' && (<BatchGridSkeleton count={24} className="grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-6" />)}
+        {state.status === 'loading' && (<BatchGridSkeleton count={HOME_BATCH_LIMIT} className="grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" />)}
 
         {state.status === 'error' && (
           <ErrorState message={state.message} onRetry={() => setRetryCount((count) => count + 1)} />
@@ -88,9 +88,9 @@ export function LatestHarvests() {
         )}
 
         {state.status === 'ready' && state.batches.length > 0 && (
-          <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {state.batches.map((batch) => (
-              <BatchCard key={batch.id} batch={batch} compact />
+              <BatchCard key={batch.id} batch={batch} />
             ))}
           </div>
         )}

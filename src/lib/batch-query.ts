@@ -8,7 +8,7 @@
 import { DISTRICTS } from '@/lib/districts';
 import type { BatchQuery } from '@/types/public';
 
-export const BATCH_PAGE_SIZE = 24;
+export const BATCH_PAGE_SIZE = 9;
 export const DEFAULT_BATCH_SORT: BatchSortOption = BATCH_SORT_OPTIONS.newest;
 
 export const BATCH_SORT_SELECT_OPTIONS = [

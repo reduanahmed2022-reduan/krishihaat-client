@@ -17,6 +17,8 @@ interface OperatorStats {
   openBatches: number;
   totalKgSold: number;
   totalRevenueBdt: number;
+  pendingOrders?: number;
+  availableKg?: number;
 }
 
 interface Batch {
@@ -97,9 +99,11 @@ function OverviewContent() {
         <Card><CardBody className="p-6"><h2 className="text-lg font-semibold text-brand-deep">Could not load dashboard</h2><p className="mt-2 text-sm text-muted">{state.message}</p><button type="button" onClick={()=>setRetry(n=>n+1)} className={buttonStyles({className:'mt-4'})}>Try again</button></CardBody></Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <StatCard icon={Package} label="Total Batches" value={String(state.stats.totalBatches)} note="All batches you created" />
             <StatCard icon={Leaf} label="Open Batches" value={String(state.stats.openBatches)} note="Currently accepting pre-orders" />
+            <StatCard icon={Package} label="Pending Orders" value={String(state.stats.pendingOrders ?? 0)} note="Orders waiting for confirmation/payment flow" />
+            <StatCard icon={Scale} label="Available Kg" value={formatKg(state.stats.availableKg ?? 0)} note="Current stock available across batches" />
             <StatCard icon={Scale} label="Total Kg Sold" value={formatKg(state.stats.totalKgSold)} note="Paid confirmed/dispatched/delivered orders" />
             <StatCard icon={Wallet} label="Total Revenue" value={formatBdt(state.stats.totalRevenueBdt)} note="Valid payments for your batches" />
           </div>

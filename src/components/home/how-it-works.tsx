@@ -17,7 +17,7 @@ const steps = [
   {
     icon: ShieldCheck,
     title: 'Pay securely',
-    description: 'Complete payment through Stripe test checkout. An order is confirmed only after server-side verification.',
+    description: 'Complete payment through SSLCommerz sandbox checkout. An order is confirmed only after server-side verification.',
   },
   {
     icon: CalendarCheck,

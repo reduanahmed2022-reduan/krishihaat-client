@@ -36,7 +36,7 @@ const trustPoints = [
   { icon: BadgeCheck, label: 'Verified farmer groups', detail: 'Admin-reviewed operators' },
   { icon: CalendarDays, label: 'Harvest date clarity', detail: 'Shown on every batch' },
   { icon: Scale, label: 'Pre-order by kg', detail: 'Order the exact kilograms' },
-  { icon: CreditCard, label: 'Stripe test payments', detail: 'Verified on our server' },
+  { icon: CreditCard, label: 'SSLCommerz sandbox payments', detail: 'Verified on our server' },
 ] as const;
 
 export function HomeHero() {
@@ -106,10 +106,10 @@ export function HomeHero() {
               prefetch={false}
               className="inline-flex h-14 w-full items-center justify-center rounded-full bg-[#7FB903] px-6 text-[1.05rem] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(127,185,3,0.75)] transition-colors duration-200 hover:bg-[#6FA300] [font-family:var(--font-inter),Inter,sans-serif]"
             >
-              Browse Harvest Batches
+              Browse Harvests
             </Link>
             <Link
-              href="/about"
+              href="/register"
               prefetch={false}
               className="inline-flex h-14 w-full items-center justify-center rounded-full bg-[#EEBB3B] px-6 text-[1.05rem] font-semibold text-[#2B2410] shadow-[0_14px_30px_-16px_rgba(238,187,59,0.85)] transition-colors duration-200 hover:bg-[#E4AE24] [font-family:var(--font-inter),Inter,sans-serif]"
             >
@@ -178,10 +178,10 @@ export function HomeHero() {
                     prefetch={false}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#3E771F] px-5 text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(62,119,31,0.8)] transition-colors duration-200 hover:bg-[#2F5D17] sm:h-[52px] sm:px-6 sm:text-base xl:px-7"
                   >
-                    Browse Harvest Batches
+                    Browse Harvests
                   </Link>
                   <Link
-                    href="/about"
+                    href="/register"
                     prefetch={false}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#EEBB3B] px-5 text-[15px] font-semibold text-[#2B2410] shadow-[0_14px_30px_-16px_rgba(238,187,59,0.9)] transition-colors duration-200 hover:bg-[#E4AE24] sm:h-[52px] sm:px-6 sm:text-base xl:px-7"
                   >
@@ -238,5 +238,3 @@ export function HomeHero() {
     </>
   );
 }
-
-

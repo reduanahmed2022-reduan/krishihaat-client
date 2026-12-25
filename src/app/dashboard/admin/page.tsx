@@ -15,6 +15,7 @@ interface AdminStats {
   totalOperators: number;
   operatorsWaitingVerification: number;
   totalBatches: number;
+  totalOrders?: number;
   totalRevenueBdt: number;
   revenueByCategory: Array<{ category: string; revenue: number }>;
 }
@@ -80,6 +81,7 @@ export default function AdminOverviewPage() {
             <StatCard label="Total Operators" value={String(stats.totalOperators)} note="Farmer group accounts" icon={ShieldCheck} />
             <StatCard label="Waiting for Verification" value={String(stats.operatorsWaitingVerification)} note="Operators needing approval" icon={ShieldCheck} />
             <StatCard label="Total Batches" value={String(stats.totalBatches)} note="All harvest listings" icon={Package} />
+            <StatCard label="Total Orders" value={String(stats.totalOrders ?? 0)} note="All marketplace orders" icon={Package} />
             <StatCard label="Total Revenue (BDT)" value={formatBdt(stats.totalRevenueBdt)} note="VALID payments only" icon={Leaf} />
           </>
         ) : null}

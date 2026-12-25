@@ -4,7 +4,6 @@ import { Suspense } from 'react';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import UserOrderDetailsContent from '@/app/dashboard/user/orders/details/user-order-details-content';
-import { buttonStyles } from '@/components/ui/button';
 
 export default function OrderDetailPage() {
   return (

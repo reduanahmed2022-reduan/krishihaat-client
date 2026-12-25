@@ -16,14 +16,12 @@ export default function BatchesPage() {
         <div className="public-container section-spacing">
           <div className="h-[420px] animate-pulse rounded-[2rem] border border-line bg-section-green/30" aria-hidden="true" />
           <div className="mt-8">
-            <BatchGridSkeleton count={24} className="grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-6" />
+            <BatchGridSkeleton count={9} className="grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" />
           </div>
         </div>
       }
     >
-      <BatchesBrowser group="harvest" />
+      <BatchesBrowser />
     </Suspense>
   );
 }
-
-

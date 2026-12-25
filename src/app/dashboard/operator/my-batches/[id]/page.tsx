@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
 import { StatusPill, labelOrderStatus, labelPaymentStatus, orderTone, paymentTone } from '@/components/dashboard/status-pill';
