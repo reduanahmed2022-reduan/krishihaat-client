@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -115,7 +115,7 @@ function PreOrderForm({
   const summary = useMemo(() => {
     if (!quantityValid) {
       return {
-        quantityLabel: '—',
+        quantityLabel: 'â€”',
         totalLabel: formatBdt(batch.deliveryCharge),
       };
     }
@@ -324,7 +324,7 @@ function PreOrderForm({
         </dl>
         <p className="mt-3 text-xs text-muted">
           {quantityValid
-            ? `${quantity} kg × ${formatBdt(batch.pricePerKg)} + ${formatBdt(batch.deliveryCharge)} delivery`
+            ? `${quantity} kg Ã— ${formatBdt(batch.pricePerKg)} + ${formatBdt(batch.deliveryCharge)} delivery`
             : 'Enter a valid quantity to see the total.'}
         </p>
       </div>
@@ -382,3 +382,4 @@ function inputClass(error?: string): string {
     error ? 'border-danger' : 'border-line'
   }`;
 }
+

@@ -44,6 +44,7 @@ function navForRole(role: Role): NavItem[] {
       { href: '/dashboard/operator', label: 'Overview', icon: LayoutDashboard, exact: true },
       { href: '/dashboard/operator/add-batch', label: 'Add Batch', icon: PlusCircle },
       { href: '/dashboard/operator/my-batches', label: 'My Batches', icon: ClipboardList },
+      { href: '/dashboard/operator/orders', label: 'Orders', icon: Package },
       { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
       { href: '/', label: 'Home', icon: Home, exact: true },
     ];

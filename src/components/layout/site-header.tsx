@@ -134,8 +134,17 @@ export function SiteHeader() {
   const closeMobile = () => setMobileOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex min-h-14 max-w-content items-center justify-between gap-4 px-4 py-1 sm:px-6 lg:px-8">
+    <header
+      className={cn(
+        'sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur',
+      )}
+    >
+      <div
+        className={cn(
+          'mx-auto flex max-w-content items-center justify-between gap-4 py-1',
+          'min-h-14 px-4 sm:px-6 lg:px-8',
+        )}
+      >
         <BrandLogo />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">

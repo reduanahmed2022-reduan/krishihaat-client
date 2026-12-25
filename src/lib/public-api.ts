@@ -1,4 +1,4 @@
-import { apiFetch, apiFetchEnvelope, type ApiEnvelope } from '@/lib/api';
+﻿import { apiFetch, apiFetchEnvelope, type ApiEnvelope } from '@/lib/api';
 import type { Batch, BatchListResponse, BatchQuery } from '@/types/public';
 
 function setParam(params: URLSearchParams, key: string, value: string | number | undefined): void {
@@ -15,6 +15,7 @@ export function buildBatchQueryString(query: BatchQuery): string {
   setParam(params, 'category', query.category);
   setParam(params, 'district', query.district);
   setParam(params, 'sort', query.sort);
+  setParam(params, 'group', query.group);
   setParam(params, 'page', query.page);
   setParam(params, 'limit', query.limit);
 
@@ -25,13 +26,16 @@ function toListResponse(
   envelope: ApiEnvelope<Batch[]>,
   query: BatchQuery,
 ): BatchListResponse {
-  const total = envelope.total ?? envelope.data.length;
-  const limit = envelope.limit ?? query.limit ?? envelope.data.length;
-  const page = envelope.page ?? query.page ?? 1;
+  const data = Array.isArray(envelope.data) ? envelope.data : [];
+  const total = typeof envelope.total === 'number' ? envelope.total : data.length;
+  const limit = typeof envelope.limit === 'number' ? envelope.limit : (query.limit ?? data.length);
+  const page = typeof envelope.page === 'number' ? envelope.page : (query.page ?? 1);
   const totalPages =
-    envelope.totalPages ?? (total === 0 ? 0 : Math.ceil(total / Math.max(limit, 1)));
+    typeof envelope.totalPages === 'number'
+      ? envelope.totalPages
+      : (total === 0 ? 0 : Math.ceil(total / Math.max(limit, 1)));
 
-  return { data: envelope.data, total, page, limit, totalPages };
+  return { data, total, page, limit, totalPages };
 }
 
 export async function fetchBatches(
@@ -52,3 +56,4 @@ export function fetchLatestAvailableBatches(init: RequestInit = {}): Promise<Bat
 export function fetchBatchById(id: string, init: RequestInit = {}): Promise<Batch> {
   return apiFetch<Batch>(`/api/batches/${encodeURIComponent(id)}`, init);
 }
+

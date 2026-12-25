@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter, Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 
 import { AuthProvider } from '@/components/providers/auth-provider';
@@ -19,6 +19,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-serif-display',
+  weight: ['600', '700'],
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: {
     default: `${BRAND.name} — ${BRAND.tagline}`,
@@ -31,7 +38,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${plusJakarta.variable} min-h-screen font-sans`}>
+      <body className={`${inter.variable} ${plusJakarta.variable} ${playfair.variable} min-h-screen font-sans`}>
         <AuthProvider>
           {children}
           <Toaster position="top-right" richColors closeButton />

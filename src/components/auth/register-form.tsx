@@ -20,15 +20,18 @@ const registerSchema = z
   .object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(100),
     email: z.string().trim().email('Enter a valid email address.'),
-    password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
-    phone: z.string().trim().min(6, 'Phone number is required.').max(30),
-    district: z.string().trim().min(1, 'Select a district.'),
-    address: z.string().trim().min(5, 'Address is required.').max(300),
+    password: z.string().min(8, 'Password must be at least 8 characters.').max(128).refine(
+      (val) => /[A-Z]/.test(val) && /[a-z]/.test(val),
+      'Password must contain at least one uppercase and one lowercase letter.',
+    ),
+    phone: z.string().max(30).optional(),
+    district: z.string().optional(),
+    address: z.string().optional(),
     role: z.enum(['user', 'operator']),
     farmName: z.string().trim().max(120).optional(),
   })
   .superRefine((values, ctx) => {
-    if (!DISTRICTS.includes(values.district as (typeof DISTRICTS)[number])) {
+    if (values.district && !DISTRICTS.includes(values.district as (typeof DISTRICTS)[number])) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['district'],
@@ -101,16 +104,27 @@ export default function RegisterForm() {
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
 
-    const payload = {
+    const payload: Record<string, unknown> = {
       name: values.name.trim(),
       email: values.email.trim(),
       password: values.password,
-      phone: values.phone.trim(),
-      district: values.district,
-      address: values.address.trim(),
       role: values.role,
-      farmName: values.role === 'operator' ? (values.farmName?.trim() ?? '') : '',
     };
+
+    // Only include optional fields if they have values
+    if (values.phone && values.phone.trim()) {
+      payload.phone = values.phone.trim();
+    }
+    if (values.district && values.district.trim()) {
+      payload.district = values.district.trim();
+    }
+    if (values.address && values.address.trim()) {
+      payload.address = values.address.trim();
+    }
+
+    if (values.role === 'operator' && values.farmName?.trim()) {
+      payload.farmName = values.farmName.trim();
+    }
 
     const { error } = await authClient.signUp.email(payload as Parameters<typeof authClient.signUp.email>[0]);
 

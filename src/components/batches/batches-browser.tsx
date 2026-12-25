@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -35,7 +35,11 @@ type LoadState =
 const filterInputClass =
   'h-11 w-full rounded-control border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/25';
 
-export function BatchesBrowser() {
+interface BatchesBrowserProps {
+  group?: 'homepage' | 'harvest';
+}
+
+export function BatchesBrowser({ group }: BatchesBrowserProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -46,7 +50,7 @@ export function BatchesBrowser() {
     [rawQuery],
   );
   const state = normalized.state;
-  const query = useMemo(() => toBatchQuery(state), [state]);
+  const query = useMemo(() => toBatchQuery(state, group), [state, group]);
 
   const [searchInput, setSearchInput] = useState(state.search);
   const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
@@ -326,7 +330,7 @@ export function BatchesBrowser() {
                 className="inline-flex items-center gap-1.5 rounded-full bg-section-green px-3 py-1.5 text-xs font-medium text-brand-deep hover:bg-line"
               >
                 {filter.label}
-                <span aria-hidden="true">×</span>
+                <span aria-hidden="true">Ã—</span>
               </button>
             ))}
             <button
@@ -343,16 +347,16 @@ export function BatchesBrowser() {
       <div className="mt-8 flex items-center justify-between gap-4" aria-live="polite">
         <p className="text-sm text-muted">
           {readyResult
-            ? `${formatNumber(readyResult.total)} batch${readyResult.total === 1 ? '' : 'es'} found · Page ${readyResult.page} of ${Math.max(readyResult.totalPages, 1)}`
+            ? `${formatNumber(readyResult.total)} batch${readyResult.total === 1 ? '' : 'es'} found Â· Page ${readyResult.page} of ${Math.max(readyResult.totalPages, 1)}`
             : loadState.status === 'error'
               ? 'Harvest batches are unavailable right now.'
-              : 'Loading harvest batches…'}
+              : 'Loading harvest batchesâ€¦'}
         </p>
         <p className="hidden text-sm text-muted sm:block">{BATCH_PAGE_SIZE} per page</p>
       </div>
 
       <div className="mt-6">
-        {loadState.status === 'loading' && <BatchGridSkeleton count={BATCH_PAGE_SIZE} />}
+        {loadState.status === 'loading' && <BatchGridSkeleton count={BATCH_PAGE_SIZE} className="grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-6" />}
 
         {loadState.status === 'error' && (
           <ErrorState
@@ -389,7 +393,7 @@ export function BatchesBrowser() {
 
         {readyResult && readyResult.data.length > 0 && (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-6">
               {readyResult.data.map((batch) => (
                 <BatchCard key={batch.id} batch={batch} />
               ))}
@@ -405,3 +409,5 @@ export function BatchesBrowser() {
     </div>
   );
 }
+
+

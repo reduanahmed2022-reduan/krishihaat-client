@@ -18,9 +18,9 @@ type ChatMessage =
 type AssistantResponse = { answer: string; recommendedBatches: Array<{ id: string; title: string }> };
 
 const EXAMPLE_PROMPTS = [
-  'I need 10 kg of good mango in Dhaka this month.',
-  'Which vegetables are available in Chattogram for pre-order?',
-  'I have a budget of BDT 2000 in Rajshahi. What can I pre-order?',
+  'আজকে কোন কোন সবজি পাওয়া যাচ্ছে?',
+  'Which products are out of stock right now?',
+  'রুই মাছ কত টাকা কেজি এবং কত কেজি আছে?',
 ];
 
 const MAX_MESSAGE = 500;
@@ -39,7 +39,7 @@ export default function AiAssistantPage() {
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Hello. I am the KrishiHaat Harvest Assistant. I can help you find currently open harvest batches by crop, district, harvest date, price, or quantity. I only recommend open batches that are available right now.',
+      text: 'Hello. I am the KrishiHaat Harvest Assistant. Ask me what products are available now, out of stock, upcoming, or about live price and remaining stock. I use current KrishiHaat catalog data and only recommend orderable batches.',
       recommendedBatches: [],
     },
   ]);
@@ -129,7 +129,7 @@ export default function AiAssistantPage() {
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-primary">Buyer tool</p>
               <h1 className="mt-3 font-display text-3xl font-semibold text-brand-deep sm:text-4xl">Harvest Assistant</h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
-                Ask about open harvest batches by crop, district, harvest date, budget, or quantity. Recommendations come only from currently open batches available for pre-order.
+                Ask what is available now, out of stock, or upcoming. Get live price, remaining stock, harvest date, and minimum order details from the current KrishiHaat catalog.
               </p>
             </div>
             <Link href="/batches" prefetch={false} className={buttonStyles({ variant: 'secondary', className: 'self-start sm:self-auto' })}>Browse Harvest Batches</Link>
@@ -235,7 +235,7 @@ export default function AiAssistantPage() {
                   <h2 className="text-base font-semibold">How this works</h2>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
-                  The assistant checks currently open, available harvest batches and suggests matches. It does not place orders or take payments.
+                  The assistant checks live KrishiHaat catalog, batch, and stock data. It can explain available, out-of-stock, and upcoming products, but it does not place orders or take payments.
                 </p>
               </CardBody>
             </Card>

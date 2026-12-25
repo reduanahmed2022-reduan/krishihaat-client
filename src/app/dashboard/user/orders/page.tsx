@@ -174,6 +174,7 @@ function MyOrdersContent() {
                     <th className="px-5 py-3 font-semibold">Harvest date</th>
                     <th className="px-5 py-3 font-semibold">Order status</th>
                     <th className="px-5 py-3 font-semibold">Payment</th>
+                    <th className="px-5 py-3 font-semibold">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -195,6 +196,15 @@ function MyOrdersContent() {
                       <td className="px-5 py-4 text-muted">{formatDate(order.harvestDate)}</td>
                       <td className="px-5 py-4"><StatusPill label={labelOrderStatus(order.status)} tone={orderTone(order.status)} /></td>
                       <td className="px-5 py-4"><StatusPill label={labelPaymentStatus(order.paymentStatus)} tone={paymentTone(order.paymentStatus)} /></td>
+                      <td className="px-5 py-4">
+                        <Link
+                          href={`/dashboard/user/orders/details?id=${order.tranId}`}
+                          prefetch={false}
+                          className={buttonStyles({ variant: 'ghost', className: 'text-sm' })}
+                        >
+                          View details
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -218,7 +228,7 @@ function MyOrdersContent() {
                   <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                     <div><dt className="text-xs text-muted">Kg</dt><dd className="font-medium text-ink">{formatKg(order.quantityKg)}</dd></div>
                     <div><dt className="text-xs text-muted">Total</dt><dd className="font-medium text-ink">{formatBdt(order.totalAmount)}</dd></div>
-                    <div className="col-span-2"><dt className="text-xs text-muted">Harvest date</dt><dd className="text-ink">{formatDate(order.harvestDate)}</dd></div>
+                    <div><dt className="text-xs text-muted">Harvest date</dt><dd className="text-ink">{formatDate(order.harvestDate)}</dd></div>
                   </dl>
                   <OrderNotice status={order.status} paymentStatus={order.paymentStatus} />
                 </div>
@@ -233,7 +243,7 @@ function MyOrdersContent() {
 
 function OrderNotice({ status, paymentStatus }: { status: string; paymentStatus: string }) {
   if (paymentStatus === 'refund_pending') {
-    return <p className="mt-2 rounded-control bg-amber-50 px-3 py-2 text-xs text-amber-800">Refund pending: payment was validated but stock could not be reserved.</p>;
+    return <p className="mt-2 rounded-control bg-amber/10 px-3 py-2 text-xs text-amber-800">Refund pending: payment was validated but stock could not be reserved.</p>;
   }
   if (status === 'failed' || status === 'cancelled') {
     return <p className="mt-2 rounded-control bg-danger/5 px-3 py-2 text-xs text-danger">This order was not confirmed. {status === 'cancelled' ? 'It was cancelled.' : 'Payment did not complete.'}</p>;

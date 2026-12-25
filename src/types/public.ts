@@ -1,4 +1,4 @@
-import type { BatchSortOption, BatchStatus, CropCategory } from '@/lib/constants';
+﻿import type { BatchSortOption, BatchStatus, CropCategory } from '@/lib/constants';
 
 export interface Crop {
   id: string;
@@ -30,6 +30,7 @@ export interface Batch {
   operatorName: string;
   operatorEmail: string;
   farmName: string;
+  displayGroup?: 'homepage' | 'harvest';
   createdAt: string | null;
 }
 
@@ -47,6 +48,8 @@ export interface BatchQuery {
   category?: CropCategory;
   district?: string;
   sort?: BatchSortOption;
+  group?: 'homepage' | 'harvest';
   page?: number;
   limit?: number;
 }
+

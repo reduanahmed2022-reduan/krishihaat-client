@@ -12,26 +12,33 @@ import { formatBdt, formatDateTime } from '@/lib/format';
 
 interface Payment {
   id: string;
+  orderId: string;
+  batchId: string;
   tranId: string;
-  batchTitle: string;
+  valId: string;
   amount: number;
+  currency: string;
   status: string;
   cardType: string;
-  valId: string;
-  paidAt: string | null;
+  cropName: string;
   createdAt: string | null;
 }
 
 type LoadState = { status: 'loading' } | { status: 'ready'; payments: Payment[] } | { status: 'error'; message: string };
 
+function normalizeStatus(status: string): string {
+  return status.trim().toLowerCase();
+}
+
 function paymentStatusLabel(status: string): string {
   const map: Record<string, string> = { valid: 'VALID', failed: 'FAILED', cancelled: 'CANCELLED' };
-  return map[status] ?? status.toUpperCase();
+  return map[normalizeStatus(status)] ?? status.toUpperCase();
 }
 
 function paymentStatusTone(status: string): 'green' | 'amber' | 'red' | 'gray' {
-  if (status === 'valid') return 'green';
-  if (status === 'failed' || status === 'cancelled') return 'red';
+  const normalized = normalizeStatus(status);
+  if (normalized === 'valid') return 'green';
+  if (normalized === 'failed' || normalized === 'cancelled') return 'red';
   return 'gray';
 }
 
@@ -62,7 +69,7 @@ function PaymentsContent() {
     const q = search.trim().toLowerCase();
     if (!q) return state.payments;
     return state.payments.filter((p) =>
-      [p.batchTitle, p.status, p.tranId, p.cardType, String(p.amount)].some((v) => String(v).toLowerCase().includes(q)),
+      [p.cropName, p.status, p.tranId, p.cardType, String(p.amount)].some((v) => String(v).toLowerCase().includes(q)),
     );
   }, [search, state]);
 
@@ -145,7 +152,7 @@ function PaymentsContent() {
                 <tbody className="divide-y divide-line">
                   {filtered.map((payment) => (
                     <tr key={payment.id} className="align-top">
-                      <td className="px-5 py-4 font-medium text-ink">{payment.batchTitle}</td>
+                      <td className="px-5 py-4 font-medium text-ink">{payment.cropName}</td>
                       <td className="px-5 py-4 tabular-nums text-ink">{formatBdt(payment.amount)}</td>
                       <td className="px-5 py-4">
                         <span className="break-all font-mono text-xs text-muted">{payment.tranId}</span>
@@ -154,7 +161,7 @@ function PaymentsContent() {
                       <td className="px-5 py-4">
                         <StatusPill label={paymentStatusLabel(payment.status)} tone={paymentStatusTone(payment.status)} />
                       </td>
-                      <td className="px-5 py-4 text-muted">{formatDateTime(payment.paidAt ?? payment.createdAt)}</td>
+                      <td className="px-5 py-4 text-muted">{formatDateTime(payment.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -166,7 +173,7 @@ function PaymentsContent() {
                 <div key={payment.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-medium text-ink">{payment.batchTitle}</p>
+                      <p className="font-medium text-ink">{payment.cropName}</p>
                       <p className="mt-1 text-sm tabular-nums text-brand-deep">{formatBdt(payment.amount)}</p>
                     </div>
                     <StatusPill label={paymentStatusLabel(payment.status)} tone={paymentStatusTone(payment.status)} />
@@ -183,7 +190,7 @@ function PaymentsContent() {
                       </div>
                       <div>
                         <dt className="text-xs text-muted">Date</dt>
-                        <dd className="text-ink">{formatDateTime(payment.paidAt ?? payment.createdAt)}</dd>
+                        <dd className="text-ink">{formatDateTime(payment.createdAt)}</dd>
                       </div>
                     </div>
                   </dl>

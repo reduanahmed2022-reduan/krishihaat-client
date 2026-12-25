@@ -1,4 +1,4 @@
-import {
+﻿import {
   BATCH_SORT_OPTIONS,
   CROP_CATEGORIES,
   PUBLIC_SORT_OPTIONS,
@@ -8,7 +8,7 @@ import {
 import { DISTRICTS } from '@/lib/districts';
 import type { BatchQuery } from '@/types/public';
 
-export const BATCH_PAGE_SIZE = 9;
+export const BATCH_PAGE_SIZE = 24;
 export const DEFAULT_BATCH_SORT: BatchSortOption = BATCH_SORT_OPTIONS.newest;
 
 export const BATCH_SORT_SELECT_OPTIONS = [
@@ -82,12 +82,13 @@ function buildBatchStateParams(state: BatchBrowserState): URLSearchParams {
   return params;
 }
 
-export function toBatchQuery(state: BatchBrowserState): BatchQuery {
+export function toBatchQuery(state: BatchBrowserState, group?: 'homepage' | 'harvest'): BatchQuery {
   return {
     ...(state.search ? { search: state.search } : {}),
     ...(state.category ? { category: state.category } : {}),
     ...(state.district ? { district: state.district } : {}),
     sort: state.sort,
+    ...(group ? { group } : {}),
     page: state.page,
     limit: BATCH_PAGE_SIZE,
   };
@@ -96,3 +97,5 @@ export function toBatchQuery(state: BatchBrowserState): BatchQuery {
 export function isFiltered(state: BatchBrowserState): boolean {
   return Boolean(state.search || state.category || state.district || state.sort !== DEFAULT_BATCH_SORT);
 }
+
+

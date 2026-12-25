@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -15,9 +15,10 @@ import type { Batch } from '@/types/public';
 
 interface BatchCardProps {
   batch: Batch;
+  compact?: boolean;
 }
 
-export function BatchCard({ batch }: BatchCardProps) {
+export function BatchCard({ batch, compact = false }: BatchCardProps) {
   const shouldReduceMotion = useReducedMotion();
   const availability = getBatchAvailability(batch);
   const progress =
@@ -40,93 +41,68 @@ export function BatchCard({ batch }: BatchCardProps) {
           <BatchImage
             src={batch.image}
             alt={`${batch.title}: ${batch.cropName} harvest from ${batch.farmName}`}
-            className="aspect-[4/3]"
+            className={compact ? 'aspect-[4/3.2]' : 'aspect-[4/3]'}
             imageClassName={shouldReduceMotion ? undefined : 'transition-transform duration-300 group-hover:scale-[1.04]'}
           />
-          <div className="absolute left-3 top-3">
+          <div className={compact ? 'absolute left-2.5 top-2.5' : 'absolute left-3 top-3'}>
             <OrganicBadge />
           </div>
-          <div className="absolute right-3 top-3">
+          <div className={compact ? 'absolute right-2.5 top-2.5' : 'absolute right-3 top-3'}>
             <StatusBadge batch={batch} />
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-5">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-primary">
-              {batch.cropName}
-            </p>
-            <p className="shrink-0 rounded-full border border-line bg-cream/60 px-2.5 py-1 text-[11px] font-medium text-muted">
-              {batch.category}
-            </p>
+        <div className={compact ? 'flex flex-1 flex-col p-3.5' : 'flex flex-1 flex-col p-5'}>
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-primary">{batch.cropName}</p>
+            {!compact && (
+              <p className="shrink-0 rounded-full border border-line bg-cream/60 px-2.5 py-1 text-[11px] font-medium text-muted">{batch.category}</p>
+            )}
           </div>
-          <h3 className="mt-2 line-clamp-2 text-lg font-semibold text-ink">{batch.title}</h3>
-
-          <div className="mt-3 space-y-2 text-sm text-muted">
-            <p className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
-              <span className="line-clamp-1">
-                {batch.farmName} · {batch.district}
-              </span>
+          <h3 className={compact ? 'mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-ink' : 'mt-2 line-clamp-2 text-lg font-semibold text-ink'}>{batch.title}</h3>
+          <div className={compact ? 'mt-2 space-y-1.5 text-[12px] text-muted' : 'mt-3 space-y-2 text-sm text-muted'}>
+            <p className="flex items-start gap-1.5">
+              <MapPin className={compact ? 'mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-primary' : 'mt-0.5 h-4 w-4 shrink-0 text-brand-primary'} aria-hidden="true" />
+              <span className="line-clamp-1">{batch.farmName} · {batch.district}</span>
             </p>
-            <p className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+            <p className="flex items-center gap-1.5">
+              <CalendarDays className={compact ? 'h-3.5 w-3.5 shrink-0 text-brand-primary' : 'h-4 w-4 shrink-0 text-brand-primary'} aria-hidden="true" />
               <span>Harvest {formatDate(batch.harvestDate)}</span>
             </p>
           </div>
-
-          <div className="mt-4 rounded-control bg-section-green px-3 py-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
-              <span className="font-medium text-ink">Available</span>
-              <span className="tabular-nums text-muted">
-                {formatKg(batch.availableKg)} of {formatKg(batch.totalKg)}
-              </span>
+          {!compact && (
+            <div className="mt-4 rounded-control bg-section-green px-3 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+                <span className="font-medium text-ink">Available</span>
+                <span className="tabular-nums text-muted">{formatKg(batch.availableKg)} of {formatKg(batch.totalKg)}</span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label={`${batch.title} available harvest quantity`} aria-valuenow={batch.availableKg} aria-valuemin={0} aria-valuemax={batch.totalKg}>
+                <div className="h-full rounded-full bg-brand-primary" style={{ width: `${progress}%` }} />
+              </div>
             </div>
-            <div
-              className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"
-              role="progressbar"
-              aria-label={`${batch.title} available harvest quantity`}
-              aria-valuenow={batch.availableKg}
-              aria-valuemin={0}
-              aria-valuemax={batch.totalKg}
-            >
-              <div className="h-full rounded-full bg-brand-primary" style={{ width: `${progress}%` }} />
+          )}
+          <div className={compact ? 'mt-3 flex items-end justify-between gap-2' : 'mt-4'}>
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">{compact ? 'Price' : 'Price per kg'}</p>
+              <p className={compact ? 'mt-0.5 font-display text-lg font-bold leading-tight text-brand-deep tabular-nums' : 'mt-1 font-display text-xl font-bold text-brand-deep tabular-nums'}>
+                {formatBdt(batch.pricePerKg)}
+                <span className={compact ? 'ml-1 text-[11px] font-medium text-muted' : 'hidden'}>/kg</span>
+              </p>
             </div>
+            {compact && <span className="shrink-0 rounded-full border border-line bg-cream/60 px-2 py-1 text-[10px] font-medium text-muted">{formatKg(batch.availableKg)} left</span>}
           </div>
-
-          <div className="mt-4">
-            <p className="text-xs font-medium uppercase tracking-[0.12em] text-muted">Price per kg</p>
-            <p className="mt-1 font-display text-xl font-bold text-brand-deep tabular-nums">
-              {formatBdt(batch.pricePerKg)}
-            </p>
-          </div>
-
-          <div className="mt-auto pt-5">
-            {!availability.canOrder && (
+          <div className={compact ? 'mt-auto pt-3.5' : 'mt-auto pt-5'}>
+            {!availability.canOrder && !compact && (
               <div className="mb-3 space-y-1">
-                <button
-                  type="button"
-                  disabled
-                  aria-describedby={`order-reason-${batch.id}`}
-                  className={buttonStyles({ variant: 'secondary', size: 'sm', className: 'w-full' })}
-                >
-                  Pre-order unavailable
-                </button>
-                <p id={`order-reason-${batch.id}`} className="text-xs leading-relaxed text-muted">
-                  {availability.reason}
-                </p>
+                <button type="button" disabled aria-describedby={`order-reason-${batch.id}`} className={buttonStyles({ variant: 'secondary', size: 'sm', className: 'w-full' })}>Pre-order unavailable</button>
+                <p id={`order-reason-${batch.id}`} className="text-xs leading-relaxed text-muted">{availability.reason}</p>
               </div>
             )}
-            <Link
-              href={detailsHref}
-              prefetch={false}
-              className={buttonStyles({ variant: 'primary', size: 'sm', className: 'w-full' })}
-            >
-              View Details
-            </Link>
+            <Link href={detailsHref} prefetch={false} className={buttonStyles({ variant: 'primary', size: 'sm', className: 'w-full' })}>View Details</Link>
           </div>
         </div>
       </Card>
     </motion.article>
   );
 }
+

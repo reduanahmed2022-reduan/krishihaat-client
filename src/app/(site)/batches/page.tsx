@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { BatchesBrowser } from '@/components/batches/batches-browser';
@@ -16,12 +16,14 @@ export default function BatchesPage() {
         <div className="public-container section-spacing">
           <div className="h-[420px] animate-pulse rounded-[2rem] border border-line bg-section-green/30" aria-hidden="true" />
           <div className="mt-8">
-            <BatchGridSkeleton count={9} />
+            <BatchGridSkeleton count={24} className="grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-6" />
           </div>
         </div>
       }
     >
-      <BatchesBrowser />
+      <BatchesBrowser group="harvest" />
     </Suspense>
   );
 }
+
+

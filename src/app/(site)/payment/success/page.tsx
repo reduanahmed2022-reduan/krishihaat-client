@@ -115,16 +115,33 @@ function PaymentSuccessContent() {
 
   const { order } = state;
   const refundPending = order.paymentStatus === 'refund_pending';
-  const confirmed = order.paymentStatus === 'paid' && (order.status === 'confirmed' || order.status === 'dispatched' || order.status === 'delivered');
+  const paid = order.paymentStatus === 'paid';
+  const confirmed = paid && (order.status === 'confirmed' || order.status === 'dispatched' || order.status === 'delivered');
+  const awaitingVerification = !refundPending && !confirmed;
 
   return (
     <Shell
-      title={refundPending ? 'Payment received, but the harvest sold out' : confirmed ? 'Payment confirmed' : 'Payment received'}
-      icon={refundPending ? <Clock3 className="h-6 w-6 text-warning" aria-hidden="true" /> : <CheckCircle2 className="h-6 w-6 text-success" aria-hidden="true" />}
+      title={
+        refundPending
+          ? 'Payment received, but the harvest sold out'
+          : confirmed
+            ? 'Payment confirmed'
+            : 'Payment verification pending'
+      }
+      icon={
+        refundPending || awaitingVerification
+          ? <Clock3 className="h-6 w-6 text-warning" aria-hidden="true" />
+          : <CheckCircle2 className="h-6 w-6 text-success" aria-hidden="true" />
+      }
     >
       {refundPending ? (
         <div className="rounded-control border border-warning/20 bg-warning/10 px-4 py-3 text-sm leading-relaxed text-warning" role="status">
           Your payment was validated, but this harvest no longer had enough kilograms available. The order is marked as refund pending. The payment record has been kept for refund tracking.
+        </div>
+      ) : awaitingVerification ? (
+        <div className="rounded-control border border-warning/20 bg-warning/10 px-4 py-3 text-sm leading-relaxed text-warning" role="status">
+          We have not confirmed this payment yet. Do not submit another payment for this order; the status will update after
+          verification.
         </div>
       ) : (
         <p className="text-muted">Your pre-order was validated successfully. The operator can now see your confirmed order.</p>
