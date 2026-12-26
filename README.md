@@ -200,15 +200,7 @@ From `krishihaat-client/package.json`:
 4. Ensure backend `CLIENT_URL`/trusted origins include deployed client URL.
 5. Run `npm run build` before deployment.
 6. Verify login/session, protected dashboard reloads, order flow, and payment return pages on deployed URLs.
-
-## Known Limitations / Unverified Items
-
-- **Live URL:** https://krishihaat-client-six.vercel.app
-- **Live API:** https://krishihaat-server-u2we.onrender.com
-- SSLCommerz sandbox payment flow was tested successfully.
-- Google sign-in requires valid Google OAuth credentials and correct origin/redirect setup.
-- Deployed production behavior (CORS, private-route reload on deployed domain, SSLCommerz callbacks on deployed server) should be verified after deployment.
-
+ 
 ## Repositories
 - Client: https://github.com/reduanahmed2022-reduan/krishihaat-client
 - Server: https://github.com/reduanahmed2022-reduan/krishihaat-server
