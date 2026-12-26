@@ -7,6 +7,7 @@ Frontend web app for **KrishiHaat** — a farm-to-home harvest pre-order platfor
 KrishiHaat client is a Next.js (App Router) application for browsing harvest batches, registering/logging in users, placing pre-orders, following payment redirects, using the AI Harvest Assistant, and managing role-based dashboards (buyer/operator/admin).
 
 - **Student Live URL:** https://krishihaat-client-six.vercel.app
+- **Live API:** https://krishihaat-server-u2we.onrender.com
 - **Client Repository:** https://github.com/reduanahmed2022-reduan/krishihaat-client
 - **Server Repository:** https://github.com/reduanahmed2022-reduan/krishihaat-server
 - Instructor Demo: https://krishihaat.vercel.app (instructor demo project, not this student's deployment)
