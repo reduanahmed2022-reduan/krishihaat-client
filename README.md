@@ -15,8 +15,7 @@ KrishiHaat client is a Next.js (App Router) application for browsing harvest bat
 - **Admin Login URL:** https://krishihaat-client-six.vercel.app/login
 - **Admin Email:** admin@krishihaat.test
 - **Admin Password:** Admin@12345
-No real production admin credentials, passwords, tokens, or secrets are documented here.
-
+  
 ## Technology Stack
 
 - **Framework:** Next.js 15 (App Router), React 19, TypeScript
