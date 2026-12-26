@@ -73,8 +73,6 @@ export function SiteFooter() {
               Contact
             </h2>
             <address className="space-y-1 text-sm not-italic text-[#073B4C]">
-              <p>{BRAND.contactEmail}</p>
-              <p>{BRAND.contactPhone}</p>
               <p>{BRAND.contactAddress}</p>
             </address>
             <div className="mt-3 flex items-center gap-3">

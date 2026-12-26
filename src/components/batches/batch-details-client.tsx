@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { apiFetch } from '@/lib/api';
+import { getBatchAvailability } from '@/lib/batch-status';
 import { formatBdt, formatDate, formatKg } from '@/lib/format';
 import type { Batch } from '@/types/public';
 import { PreOrderPanel } from '@/components/batches/pre-order-panel';
@@ -78,6 +79,7 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
   const available = Math.max(0, batch.availableKg);
   const total = Math.max(batch.totalKg, 0);
   const progress = total > 0 ? Math.min(100, Math.max(0, Math.round((available / total) * 100))) : 0;
+  const availability = getBatchAvailability(batch);
 
   return (
     <div className="min-h-screen bg-surface/95">
@@ -105,7 +107,7 @@ export function BatchDetailsClient({ id }: BatchDetailsClientProps) {
                 <h1 className="mt-2 text-2xl font-semibold text-brand-deep">{batch.title}</h1>
               </div>
               <span className="shrink-0 rounded-full border border-line bg-cream/60 px-3 py-1 text-xs font-medium text-muted">
-                {batch.status?.toUpperCase() ?? 'OPEN'}
+                {availability.label}
               </span>
             </div>
 

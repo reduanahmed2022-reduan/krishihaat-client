@@ -72,7 +72,5 @@ export const PUBLIC_SORT_OPTIONS = [
 export const BRAND = {
   name: 'KrishiHaat',
   tagline: 'Harvest, straight from the farmer.',
-  contactEmail: 'hello@krishihaat.example',
-  contactPhone: '+880 1700 000000',
   contactAddress: 'Dhaka, Bangladesh',
 } as const;

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Home,
   LayoutDashboard,
@@ -86,6 +88,7 @@ export function DashboardShell({
   const router = useRouter();
   const { user, isPending, error, refetch } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [restoreTimedOut, setRestoreTimedOut] = useState(false);
 
@@ -204,28 +207,45 @@ export function DashboardShell({
 
         <aside
           className={cn(
-            'fixed inset-y-0 left-0 z-50 w-72 border-r border-[#BFEAF2] bg-[#E0F7FA] text-[#073B4C] transition-transform lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0',
+            'fixed inset-y-0 left-0 z-50 border-r border-[#BFEAF2] bg-[#E0F7FA] text-[#073B4C] transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:translate-x-0',
+            collapsed ? 'w-72 lg:w-20' : 'w-72',
             mobileOpen ? 'translate-x-0' : '-translate-x-full',
           )}
         >
           <div className="flex h-full max-h-screen flex-col">
-            <div className="flex items-center justify-between gap-3 border-b border-[#BFEAF2] px-5 py-5">
-              <BrandLogo />
-              <button
-                type="button"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-[#BFEAF2] text-[#073B4C] lg:hidden"
-                aria-label="Close menu"
-                onClick={() => setMobileOpen(false)}
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+            <div className={cn('flex items-center gap-3 border-b border-[#BFEAF2] py-5', collapsed ? 'justify-center px-3 lg:px-2' : 'justify-between px-5')}>
+              <div className={cn('min-w-0', collapsed && 'lg:hidden')}>
+                <BrandLogo />
+              </div>
+              <Link href="/" prefetch={false} aria-label="KrishiHaat home" className={cn('hidden', collapsed && 'lg:inline-flex')}>
+                <LogoMark className="h-10 w-10" />
+              </Link>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className="hidden h-10 w-10 items-center justify-center rounded-control border border-[#BFEAF2] text-[#073B4C] hover:bg-[#BFF3FB] lg:inline-flex"
+                  aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                  title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                  onClick={() => setCollapsed((v) => !v)}
+                >
+                  {collapsed ? <ChevronRight className="h-5 w-5" aria-hidden="true" /> : <ChevronLeft className="h-5 w-5" aria-hidden="true" />}
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-[#BFEAF2] text-[#073B4C] lg:hidden"
+                  aria-label="Close menu"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            <div className="border-b border-[#BFEAF2] px-5 py-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#073B4C]/70">Dashboard</p>
-              <div className="mt-3 flex items-center gap-3">
+            <div className={cn('border-b border-[#BFEAF2] py-4', collapsed ? 'px-3 lg:px-2' : 'px-5')}>
+              <p className={cn('text-xs font-semibold uppercase tracking-[0.18em] text-[#073B4C]/70', collapsed && 'lg:hidden')}>Dashboard</p>
+              <div className={cn('mt-3 flex items-center gap-3', collapsed && 'lg:justify-center')}>
                 <UserAvatar src={user.image} name={user.name} className="h-10 w-10 shrink-0 ring-1 ring-[#BFEAF2]" />
-                <div className="min-w-0">
+                <div className={cn('min-w-0', collapsed && 'lg:hidden')}>
                   <p className="truncate text-sm font-medium text-[#073B4C]">{user.name}</p>
                   <p className="truncate text-xs text-[#073B4C]/75">{roleLabel(user.role)} account</p>
                 </div>
@@ -242,29 +262,35 @@ export function DashboardShell({
                       key={item.href + item.label}
                       href={item.href}
                       prefetch={false}
+                      title={item.label}
                       className={cn(
-                        'flex items-center gap-3 rounded-control px-3 py-3 text-sm font-medium transition-colors',
+                        'flex items-center gap-3 rounded-control py-3 text-sm font-medium transition-colors',
+                        collapsed ? 'px-3 lg:justify-center lg:px-2' : 'px-3',
                         active ? 'bg-[#06B6D4] text-white' : 'text-[#073B4C] hover:bg-[#BFF3FB] hover:text-[#073B4C]',
                       )}
                       aria-current={active ? 'page' : undefined}
                     >
                       <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                      <span>{item.label}</span>
+                      <span className={cn(collapsed && 'lg:hidden')}>{item.label}</span>
                     </Link>
                   );
                 })}
               </div>
             </nav>
 
-            <div className="mt-auto border-t border-[#BFEAF2] p-4">
+            <div className={cn('mt-auto border-t border-[#BFEAF2] p-4', collapsed && 'lg:px-2')}>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="flex w-full items-center gap-3 rounded-control border border-[#BFEAF2] bg-white px-3 py-3 text-sm font-semibold text-[#073B4C] transition-colors hover:bg-[#BFF3FB] disabled:cursor-not-allowed disabled:opacity-60"
+                title={loggingOut ? 'Logging out...' : 'Logout'}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-control border border-[#BFEAF2] bg-white px-3 py-3 text-sm font-semibold text-[#073B4C] transition-colors hover:bg-[#BFF3FB] disabled:cursor-not-allowed disabled:opacity-60',
+                  collapsed && 'lg:justify-center lg:px-2',
+                )}
               >
                 <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>{loggingOut ? 'Logging out...' : 'Logout'}</span>
+                <span className={cn(collapsed && 'lg:hidden')}>{loggingOut ? 'Logging out...' : 'Logout'}</span>
               </button>
             </div>
           </div>

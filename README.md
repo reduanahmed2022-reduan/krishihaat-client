@@ -6,7 +6,8 @@ Frontend web app for **KrishiHaat** — a farm-to-home harvest pre-order platfor
 
 KrishiHaat client is a Next.js (App Router) application for browsing harvest batches, registering/logging in users, placing pre-orders, following payment redirects, using the AI Harvest Assistant, and managing role-based dashboards (buyer/operator/admin).
 
-- **Student Live URL:** https://krishihaat-client-six.vercel.app
+- **Live URL:** https://krishihaat-client-six.vercel.app
+- **Live API:** https://krishihaat-server-u2we.onrender.com
 - **Live API:** https://krishihaat-server-u2we.onrender.com
 - **Client Repository:** https://github.com/reduanahmed2022-reduan/krishihaat-client
 - **Server Repository:** https://github.com/reduanahmed2022-reduan/krishihaat-server
@@ -17,7 +18,8 @@ KrishiHaat client is a Next.js (App Router) application for browsing harvest bat
 - **Admin Login URL:** https://krishihaat-client-six.vercel.app/login
 - **Admin Email:** admin@krishihaat.test
 - **Admin Password:** Admin@12345
-  
+
+This is a dedicated demo admin account for evaluation only.
 ## Technology Stack
 
 - **Framework:** Next.js 15 (App Router), React 19, TypeScript
@@ -57,7 +59,7 @@ tests/                      # Node-based regression tests
 - AI Harvest Assistant page (calls backend Gemini endpoint; no Gemini key in client)
 - Responsive layout for public and dashboard pages
 
-**Note:** External integrations (Google OAuth, deployed backend, SSLCommerz sandbox/live) depend on correct environment/configuration and are not all externally verified in this workspace.
+**Note:** External integrations (Google OAuth, deployed backend, SSLCommerz sandbox/live) depend on correct environment/configuration. SSLCommerz sandbox payment flow was tested successfully.
 
 ## Actual Application Routes
 
@@ -186,11 +188,9 @@ From `krishihaat-client/package.json`:
 3. Backend returns a gateway URL; client redirects the browser to SSLCommerz.
 4. SSLCommerz returns to server callback endpoints; client result pages (`/payment/success`, `/payment/fail`, `/payment/cancel`, `/payment/pending`) display status based on backend-verified order/payment state.
 
-**Important:** Real SSLCommerz sandbox end-to-end flow is **not verified** in this workspace. No production payment success is claimed.
+**Important:** SSLCommerz sandbox payment flow was tested successfully.
 
-## Deployment Instructions (Student Deployment Pending)
-
-Student deployment has not been completed. If deploying:
+## Deployment Instructions
 
 1. Deploy backend first and confirm public API URL + CORS/trusted origins.
 2. Deploy client (e.g., Vercel/Node host).
@@ -201,11 +201,11 @@ Student deployment has not been completed. If deploying:
 
 ## Known Limitations / Unverified Items
 
-- **Student Live URL:** PENDING — Student deployment not completed.
-- **Admin demo credentials (student submission):** PENDING.
-- Real SSLCommerz sandbox end-to-end flow remains **UNTESTED/BLOCKED** until backend SSLCommerz credentials and callback reachability are configured/verified.
+- **Live URL:** https://krishihaat-client-six.vercel.app
+- **Live API:** https://krishihaat-server-u2we.onrender.com
+- SSLCommerz sandbox payment flow was tested successfully.
 - Google sign-in requires valid Google OAuth credentials and correct origin/redirect setup.
-- Deployed production behavior (CORS, private-route reload on deployed domain, SSLCommerz callbacks on deployed server) is externally unverified until student deployment is completed.
+- Deployed production behavior (CORS, private-route reload on deployed domain, SSLCommerz callbacks on deployed server) should be verified after deployment.
 
 ## Repositories
 - Client: https://github.com/reduanahmed2022-reduan/krishihaat-client

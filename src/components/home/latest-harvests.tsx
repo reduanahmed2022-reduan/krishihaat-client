@@ -27,7 +27,7 @@ export function LatestHarvests() {
     const controller = new AbortController();
     setState({ status: 'loading' });
 
-    fetchBatches({ available: 'true', sort: 'newest', group: 'homepage', limit: HOME_BATCH_LIMIT }, { signal: controller.signal })
+    fetchBatches({ sort: 'newest', group: 'homepage', limit: HOME_BATCH_LIMIT }, { signal: controller.signal })
       .then(({ data }) => {
         if (!controller.signal.aborted) {
           setState({ status: 'ready', batches: data.slice(0, HOME_BATCH_LIMIT) });

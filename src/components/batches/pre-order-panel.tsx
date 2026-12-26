@@ -318,13 +318,13 @@ function PreOrderForm({
             <dd className="font-medium tabular-nums text-ink">{formatBdt(batch.deliveryCharge)}</dd>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line pt-2">
-            <dt className="font-semibold text-ink">Estimated total</dt>
+            <dt className="font-semibold text-ink">Total</dt>
             <dd className="font-semibold tabular-nums text-brand-deep">{summary.totalLabel}</dd>
           </div>
         </dl>
         <p className="mt-3 text-xs text-muted">
           {quantityValid
-            ? `${quantity} kg × ${formatBdt(batch.pricePerKg)} + ${formatBdt(batch.deliveryCharge)} delivery`
+            ? `${quantity} kg x ${formatBdt(batch.pricePerKg)} + ${formatBdt(batch.deliveryCharge)} delivery = ${summary.totalLabel}`
             : 'Enter a valid quantity to see the total.'}
         </p>
       </div>

@@ -20,18 +20,18 @@ const registerSchema = z
   .object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(100),
     email: z.string().trim().email('Enter a valid email address.'),
-    password: z.string().min(8, 'Password must be at least 8 characters.').max(128).refine(
+    password: z.string().min(6, 'Password must be at least 6 characters.').max(128).refine(
       (val) => /[A-Z]/.test(val) && /[a-z]/.test(val),
       'Password must contain at least one uppercase and one lowercase letter.',
     ),
-    phone: z.string().max(30).optional(),
-    district: z.string().optional(),
+    phone: z.string().trim().min(1, 'Phone number is required.').max(30, 'Phone number is too long.'),
+    district: z.string().trim().min(1, 'District is required.'),
     address: z.string().optional(),
     role: z.enum(['user', 'operator']),
     farmName: z.string().trim().max(120).optional(),
   })
   .superRefine((values, ctx) => {
-    if (values.district && !DISTRICTS.includes(values.district as (typeof DISTRICTS)[number])) {
+    if (!DISTRICTS.includes(values.district as (typeof DISTRICTS)[number])) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['district'],
@@ -109,15 +109,10 @@ export default function RegisterForm() {
       email: values.email.trim(),
       password: values.password,
       role: values.role,
+      phone: values.phone.trim(),
+      district: values.district.trim(),
     };
 
-    // Only include optional fields if they have values
-    if (values.phone && values.phone.trim()) {
-      payload.phone = values.phone.trim();
-    }
-    if (values.district && values.district.trim()) {
-      payload.district = values.district.trim();
-    }
     if (values.address && values.address.trim()) {
       payload.address = values.address.trim();
     }
@@ -169,7 +164,7 @@ export default function RegisterForm() {
         </div>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
-          <Field label="Password" error={errors.password?.message} hint="At least 8 characters.">
+          <Field label="Password" error={errors.password?.message} hint="At least 6 characters, with one uppercase and one lowercase letter.">
             <div className="relative">
               <input
                 className={`${inputClass(errors.password?.message)} pr-11`}

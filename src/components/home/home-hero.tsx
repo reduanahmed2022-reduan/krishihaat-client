@@ -113,7 +113,7 @@ export function HomeHero() {
               prefetch={false}
               className="inline-flex h-14 w-full items-center justify-center rounded-full bg-[#EEBB3B] px-6 text-[1.05rem] font-semibold text-[#2B2410] shadow-[0_14px_30px_-16px_rgba(238,187,59,0.85)] transition-colors duration-200 hover:bg-[#E4AE24] [font-family:var(--font-inter),Inter,sans-serif]"
             >
-              About KrishiHaat
+              Sell Your Harvest
             </Link>
           </div>
 
@@ -185,7 +185,7 @@ export function HomeHero() {
                     prefetch={false}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#EEBB3B] px-5 text-[15px] font-semibold text-[#2B2410] shadow-[0_14px_30px_-16px_rgba(238,187,59,0.9)] transition-colors duration-200 hover:bg-[#E4AE24] sm:h-[52px] sm:px-6 sm:text-base xl:px-7"
                   >
-                    About KrishiHaat
+                    Sell Your Harvest
                   </Link>
                 </motion.div>
               </div>
