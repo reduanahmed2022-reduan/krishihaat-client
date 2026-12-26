@@ -8,7 +8,6 @@ KrishiHaat client is a Next.js (App Router) application for browsing harvest bat
 
 - **Live URL:** https://krishihaat-client-six.vercel.app
 - **Live API:** https://krishihaat-server-u2we.onrender.com
-- **Live API:** https://krishihaat-server-u2we.onrender.com
 - **Client Repository:** https://github.com/reduanahmed2022-reduan/krishihaat-client
 - **Server Repository:** https://github.com/reduanahmed2022-reduan/krishihaat-server
 - Instructor Demo: https://krishihaat.vercel.app (instructor demo project, not this student's deployment)
